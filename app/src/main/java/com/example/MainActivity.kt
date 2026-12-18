@@ -6,6 +6,12 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.scaleIn
+import com.example.ui.screens.CreateReveal
+import com.example.ui.screens.PANEL_MS
+import com.example.ui.screens.TAP_MS
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -192,6 +198,7 @@ private fun AnyWidgetsAppShell(viewModel: DotGridViewModel) {
     val savedWidgets by viewModel.savedWidgets.collectAsStateWithLifecycle()
     val studioDraft by viewModel.studioDraft.collectAsStateWithLifecycle()
     val snackbarMessage by viewModel.snackbarMessage.collectAsStateWithLifecycle()
+    var creating by remember(currentRoute) { mutableStateOf(false) }
     var showHelpSheet by remember { mutableStateOf(false) }
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -310,8 +317,14 @@ private fun AnyWidgetsAppShell(viewModel: DotGridViewModel) {
                     NavHost(
                         navController = navController,
                         startDestination = Routes.EXPLORE,
-                        enterTransition = { fadeIn(tween(180)) },
-                        exitTransition = { fadeOut(tween(140)) },
+                        enterTransition = {
+                            if (targetState.destination.route in listOf(Routes.BUILDER, Routes.STUDIO))
+                                fadeIn(tween(160)) + slideInVertically(tween(PANEL_MS)) { it / 12 }
+                            else fadeIn(tween(160))
+                        },
+                        exitTransition = { fadeOut(tween(TAP_MS)) },
+                        popEnterTransition = { fadeIn(tween(160)) + scaleIn(tween(PANEL_MS), initialScale = .985f) },
+                        popExitTransition = { fadeOut(tween(TAP_MS)) + slideOutVertically(tween(170)) { it / 16 } },
                         modifier = Modifier.weight(1f).fillMaxSize()
                     ) {
                         composable(Routes.EXPLORE) {
@@ -319,8 +332,7 @@ private fun AnyWidgetsAppShell(viewModel: DotGridViewModel) {
                                 exploreState = exploreState,
                                 snapshot = snapshot,
                                 onCreate = {
-                                    viewModel.openBuilderForNewWidget()
-                                    navController.navigate(Routes.BUILDER)
+                                    creating = true
                                 },
                                 currentSurfaceMode = settings.appSurfaceMode,
                                 onCycleSurfaceMode = viewModel::cycleAppSurfaceMode,
@@ -340,8 +352,7 @@ private fun AnyWidgetsAppShell(viewModel: DotGridViewModel) {
                                 savedWidgets = savedWidgets,
                                 snapshot = snapshot,
                                 onCreateCustomWidget = {
-                                    viewModel.openBuilderForNewWidget()
-                                    navController.navigate(Routes.BUILDER)
+                                    creating = true
                                 },
                                 onInteract = viewModel::interactWithSavedWidget,
                                 onEdit = { cfg ->
@@ -416,6 +427,14 @@ private fun AnyWidgetsAppShell(viewModel: DotGridViewModel) {
                 }
 
             }
+        }
+    }
+
+    if (creating) {
+        CreateReveal(cancel = { creating = false }) {
+            creating = false
+            viewModel.openBuilderForNewWidget()
+            navController.navigate(Routes.BUILDER) { launchSingleTop = true }
         }
     }
 

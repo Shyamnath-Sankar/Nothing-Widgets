@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -141,7 +142,7 @@ fun ExploreScreen(
                         TextButton(onClick = reset) { Text("Clear filters", color = c.ink) }
                     }
                 } else {
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(c.ink)
+                    Row(Modifier.fillMaxWidth().testTag("create_widget").clip(RoundedCornerShape(26.dp)).background(c.ink)
                         .cosmicDotBackdrop(c.canvas.copy(alpha = 0.26f), !c.isLightMode)
                         .clickable(onClick = onCreate).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -163,8 +164,10 @@ fun ExploreScreen(
                 val config = remember(spec.typeId, theme, snapshot.settings.use24Hour) {
                     WidgetCatalog.createDefaultConfig(spec, theme, snapshot.settings.use24Hour)
                 }
-                Column(Modifier.clip(RoundedCornerShape(22.dp)).background(c.cardSurface)
-                    .clickable { onWidgetSelected(spec) }.testTag("widget_card_${spec.typeId}").padding(8.dp)) {
+                val source = remember { MutableInteractionSource() }
+                Column(Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
+                    .pressFeedback(source).clip(RoundedCornerShape(22.dp)).background(c.cardSurface)
+                    .clickable(source, indication = null) { onWidgetSelected(spec) }.testTag("widget_card_${spec.typeId}").padding(8.dp)) {
                     DotGridWidgetCard(config, snapshot, Modifier.fillMaxWidth(), overrideTheme = theme)
                     Column(Modifier.padding(horizontal = 6.dp, vertical = 8.dp)) {
                         Text(spec.name, style = MaterialTheme.typography.titleMedium, maxLines = 2,

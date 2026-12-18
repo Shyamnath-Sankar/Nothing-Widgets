@@ -1,5 +1,12 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.togetherWith
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -81,19 +88,27 @@ fun SettingsScreen(
         if (settings.ultraEcoMode) "Battery saver on" else "Manage update frequency",
         "Wi-Fi, Bluetooth and audio", "Placement guide and introduction"
     )
-    androidx.compose.runtime.key(page.value) {
+    AnimatedContent(
+        targetState = page.value,
+        transitionSpec = {
+            val direction = if (targetState == 0) -1 else 1
+            (fadeIn(tween(165)) + slideInHorizontally(tween(PANEL_MS)) { direction * it / 12 })
+                .togetherWith(fadeOut(tween(TAP_MS)))
+        },
+        label = "Settings section"
+    ) { section ->
     LazyColumn(
         modifier = modifier.fillMaxSize().background(ext.canvas),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            if (page.value == 0) MatrixHeading("Settings")
+            if (section == 0) MatrixHeading("Settings")
             else androidx.compose.material3.TextButton(onClick = { page.value = 0 }) {
                 Text("←  Settings", color = ext.ink, style = MaterialTheme.typography.titleMedium)
             }
         }
-        if (page.value == 0) {
+        if (section == 0) {
             sections.forEachIndexed { index, title ->
                 item {
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
@@ -113,7 +128,7 @@ fun SettingsScreen(
             }
         }
         // 1. Low-Battery Footprint & Widget Refresh Engine
-        if (page.value == 2) item(key = "battery_footprint") {
+        if (section == 2) item(key = "battery_footprint") {
             SettingsCard(title = "BATTERY & REFRESH") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -241,7 +256,7 @@ fun SettingsScreen(
         }
 
         // 2. Live Connectivity & Earphones/Buds Quick Panels
-        if (page.value == 3) item(key = "connectivity_hub") {
+        if (section == 3) item(key = "connectivity_hub") {
             SettingsCard(title = "DEVICE CONTROLS") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -300,7 +315,7 @@ fun SettingsScreen(
         }
 
         // 3. Appearance & Auto-Night Schedule
-        if (page.value == 1) item(key = "appearance_settings") {
+        if (section == 1) item(key = "appearance_settings") {
             SettingsCard(title = "APPEARANCE & TIME") {
                 Text("Choose your theme", color = ext.ink, style = MaterialTheme.typography.titleMedium)
                 AppSurfaceMode.entries.forEach { mode ->
@@ -355,7 +370,7 @@ fun SettingsScreen(
         }
 
         // 4. Home Screen Placement & Play Policy Privacy Card
-        if (page.value == 4) item(key = "guide_card") {
+        if (section == 4) item(key = "guide_card") {
             SettingsCard(title = "WIDGET GUIDE") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(

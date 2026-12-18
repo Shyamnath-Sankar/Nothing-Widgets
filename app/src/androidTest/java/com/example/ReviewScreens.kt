@@ -23,6 +23,10 @@ class ReviewScreens {
         ui.onNodeWithTag(tag).assertIsDisplayed()
         Thread.sleep(2200) // Allow asynchronous bitmap rendering and screen transitions.
         ui.waitForIdle()
+        saveFrame(name)
+    }
+
+    private fun saveFrame(name: String) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val bitmap = ui.onRoot().captureToImage().asAndroidBitmap()
         File(instrumentation.targetContext.filesDir, "$name.png").outputStream().use {
@@ -41,11 +45,27 @@ class ReviewScreens {
         tap("studio_back_btn")
         tap("nav_my_widgets")
         capture("03-library", "nav_my_widgets")
-        ui.onNodeWithText("+ Create").performClick()
+        ui.mainClock.autoAdvance = false
+        try {
+            ui.onNodeWithText("+ Create").performClick()
+            ui.mainClock.advanceTimeBy(180)
+            ui.onNodeWithTag("create_reveal").assertIsDisplayed()
+            saveFrame("06-create")
+        } finally {
+            ui.mainClock.autoAdvance = true
+        }
         capture("04-builder", "builder_pin_btn")
+        tap("builder_slot_hit_0")
+        ui.onNodeWithText("Hide preview").performClick()
+        ui.onNodeWithText("Preview").performClick()
         tap("builder_back_btn")
         tap("nav_settings")
         capture("05-settings", "nav_settings")
+        ui.onNodeWithText("Appearance").performClick()
+        ui.onNodeWithText("Choose your theme").assertIsDisplayed()
+        tap("nav_explore")
+        tap("create_widget")
+        ui.onNodeWithTag("builder_pin_btn").assertIsDisplayed()
     }
 
     private fun hasTestTagPrefix(prefix: String) = SemanticsMatcher("widget preview") {

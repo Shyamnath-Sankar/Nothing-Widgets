@@ -197,89 +197,88 @@ fun WidgetBuilderScreen(
 
         val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 560
         var preview by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(!compact) }
-        if (preview) {
-        // Pinned Interactive Live Preview Stage
-        BuilderInteractiveStage(
-            draft = draft,
-            blueprint = blueprint,
-            snapshot = snapshot,
-            selectedSlotIndex = safeSlotIdx,
-            showGuides = showGuides,
-            onToggleGuides = { showGuides = !showGuides },
-            onSelectSlot = { idx ->
-                selectedSlotIndex = idx
-                activeTab = BuilderTab.ELEMENTS
-            }
-        )
-
-        // Slot Selector Strip + 1-Tap Swap
-        if (slots.size > 1 && activeTab == BuilderTab.ELEMENTS) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                LazyRow(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    itemsIndexed(slots) { idx, slot ->
-                        val selected = idx == safeSlotIdx
-                        Row(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(50))
-                                .background(if (selected) ext.ink else ext.cardSurface)
-                                .border(1.dp, if (selected) ext.redAccent else ext.hairline, RoundedCornerShape(50))
-                                .clickable {
-                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    selectedSlotIndex = idx
-                                    activeTab = BuilderTab.ELEMENTS
-                                }
-                                .padding(horizontal = 10.dp, vertical = 6.dp)
-                                .testTag("builder_slot_pill_$idx"),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "Slot ${idx + 1} · ${slot.element.shortLabel}",
-                                fontFamily = JetBrainsMonoFontFamily,
-                                fontSize = 11.sp,
-                                color = if (selected) ext.canvas else ext.mutedInk
-                            )
-                        }
-                    }
+        PreviewPanel(preview) {
+            // Pinned Interactive Live Preview Stage
+            BuilderInteractiveStage(
+                draft = draft,
+                blueprint = blueprint,
+                snapshot = snapshot,
+                selectedSlotIndex = safeSlotIdx,
+                showGuides = showGuides,
+                onToggleGuides = { showGuides = !showGuides },
+                onSelectSlot = { idx ->
+                    selectedSlotIndex = idx
+                    activeTab = BuilderTab.ELEMENTS
                 }
-                Spacer(Modifier.width(6.dp))
+            )
+
+            // Slot Selector Strip + 1-Tap Swap
+            if (slots.size > 1 && activeTab == BuilderTab.ELEMENTS) {
                 Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(ext.pillSurface)
-                        .border(1.dp, ext.hairline, RoundedCornerShape(50))
-                        .clickable {
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            val nextIdx = (safeSlotIdx + 1) % slots.size
-                            commitBlueprint { bp ->
-                                val list = bp.normalizedSlots().toMutableList()
-                                val tmp = list[safeSlotIdx]
-                                list[safeSlotIdx] = list[nextIdx]
-                                list[nextIdx] = tmp
-                                bp.copy(slots = list)
-                            }
-                            selectedSlotIndex = nextIdx
-                        }
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
-                        .testTag("builder_swap_slot"),
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.SwapHoriz, contentDescription = "Swap slot", tint = ext.ink, modifier = Modifier.size(14.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("SWAP", fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp, color = ext.ink)
+                    LazyRow(
+                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        itemsIndexed(slots) { idx, slot ->
+                            val selected = idx == safeSlotIdx
+                            Row(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(if (selected) ext.ink else ext.cardSurface)
+                                    .border(1.dp, if (selected) ext.redAccent else ext.hairline, RoundedCornerShape(50))
+                                    .clickable {
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        selectedSlotIndex = idx
+                                        activeTab = BuilderTab.ELEMENTS
+                                    }
+                                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                                    .testTag("builder_slot_pill_$idx"),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Slot ${idx + 1} · ${slot.element.shortLabel}",
+                                    fontFamily = JetBrainsMonoFontFamily,
+                                    fontSize = 11.sp,
+                                    color = if (selected) ext.canvas else ext.mutedInk
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.width(6.dp))
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(ext.pillSurface)
+                            .border(1.dp, ext.hairline, RoundedCornerShape(50))
+                            .clickable {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                val nextIdx = (safeSlotIdx + 1) % slots.size
+                                commitBlueprint { bp ->
+                                    val list = bp.normalizedSlots().toMutableList()
+                                    val tmp = list[safeSlotIdx]
+                                    list[safeSlotIdx] = list[nextIdx]
+                                    list[nextIdx] = tmp
+                                    bp.copy(slots = list)
+                                }
+                                selectedSlotIndex = nextIdx
+                            }
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                            .testTag("builder_swap_slot"),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.SwapHoriz, contentDescription = "Swap slot", tint = ext.ink, modifier = Modifier.size(14.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("SWAP", fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp, color = ext.ink)
+                    }
                 }
+            } else {
+                Spacer(Modifier.height(8.dp))
             }
-        } else {
-            Spacer(Modifier.height(8.dp))
-        }
-
         }
         EditorTools(
             labels = listOf("Layout", "Content", "Style"),
@@ -288,15 +287,16 @@ fun WidgetBuilderScreen(
             preview = preview,
             toggle = { preview = !preview }
         ) { activeTab = BuilderTab.entries[it] }
-        androidx.compose.runtime.key(activeTab, safeSlotIdx) {
+        androidx.compose.animation.Crossfade(
+            targetState = activeTab, modifier = Modifier.weight(1f),
+            animationSpec = androidx.compose.animation.core.tween(160), label = "Builder controls"
+        ) { tab ->
         LazyColumn(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            when (activeTab) {
+            when (tab) {
                 BuilderTab.LAYOUT -> {
                     item {
                         BuilderSectionTitle("WIDGET NAME")

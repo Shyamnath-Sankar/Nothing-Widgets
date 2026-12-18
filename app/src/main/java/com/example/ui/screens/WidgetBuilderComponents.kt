@@ -192,6 +192,10 @@ internal fun BuilderInteractiveStage(
                         val offX = outerPad + availW * rect.left
                         val offY = outerPad + availH * rect.top
                         val isSelected = idx == selectedSlotIndex
+                        val outline = androidx.compose.animation.animateColorAsState(
+                            if (isSelected) ext.redAccent else ext.ink.copy(alpha = 0.22f),
+                            androidx.compose.animation.core.tween(TAP_MS), label = "Selected slot"
+                        )
 
                         Box(
                             modifier = Modifier
@@ -203,7 +207,7 @@ internal fun BuilderInteractiveStage(
                                     if (showGuides) {
                                         Modifier.border(
                                             width = if (isSelected) 2.dp else 1.dp,
-                                            color = if (isSelected) ext.redAccent else ext.ink.copy(alpha = 0.22f),
+                                            color = outline.value,
                                             shape = RoundedCornerShape(12.dp)
                                         )
                                     } else {

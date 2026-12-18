@@ -326,104 +326,100 @@ fun WidgetStudioScreen(
         // =========================================================================
         val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 560
         var preview by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(!compact) }
-        if (preview) {
-        // 2. PINNED STATIONARY LIVE WIDGET PREVIEW STAGE (NEVER MOVES WHEN SCROLLING!)
-        // =========================================================================
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .height(stageHeight)
-                .clip(RoundedCornerShape(28.dp))
-                .background(stageBg)
-                .border(1.dp, ext.hairline, RoundedCornerShape(28.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            DotGridBackdropCanvas(dotColor = stageDot, density = DotDensity.BALANCED)
-
-            // Top-left wallpaper backdrop switcher
-            Row(
+        PreviewPanel(preview) {
+            Box(
                 modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(10.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(Color.Black.copy(alpha = 0.60f))
-                    .padding(3.dp),
-                horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .height(stageHeight)
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(stageBg)
+                    .border(1.dp, ext.hairline, RoundedCornerShape(28.dp)),
+                contentAlignment = Alignment.Center
             ) {
-                listOf("OLED", "DARK", "PAPER").forEachIndexed { idx, label ->
-                    val active = stageBackdrop == idx
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(if (active) Color.White else Color.Transparent)
-                            .clickable {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                stageBackdrop = idx
-                            }
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                            .testTag("stage_bg_$idx")
-                    ) {
-                        Text(
-                            text = label,
-                            fontFamily = JetBrainsMonoFontFamily,
-                            fontSize = 11.sp,
-                            color = if (active) Color.Black else Color.White.copy(alpha = 0.82f)
-                        )
-                    }
-                }
-            }
+                DotGridBackdropCanvas(dotColor = stageDot, density = DotDensity.BALANCED)
 
-            // Top-right live interactive pill
-            if (spec.interactiveAction != WidgetInteractiveAction.NONE) {
+                // Top-left wallpaper backdrop switcher
                 Row(
                     modifier = Modifier
-                        .align(Alignment.TopEnd)
+                        .align(Alignment.TopStart)
                         .padding(10.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(Color.Black.copy(alpha = 0.62f))
-                        .border(1.dp, ext.redAccent.copy(alpha = 0.55f), RoundedCornerShape(50))
-                        .clickable {
+                        .background(Color.Black.copy(alpha = 0.60f))
+                        .padding(3.dp),
+                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    listOf("OLED", "DARK", "PAPER").forEachIndexed { idx, label ->
+                        val active = stageBackdrop == idx
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(if (active) Color.White else Color.Transparent)
+                                .clickable {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    stageBackdrop = idx
+                                }
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                                .testTag("stage_bg_$idx")
+                        ) {
+                            Text(
+                                text = label,
+                                fontFamily = JetBrainsMonoFontFamily,
+                                fontSize = 11.sp,
+                                color = if (active) Color.Black else Color.White.copy(alpha = 0.82f)
+                            )
+                        }
+                    }
+                }
+
+                // Top-right live interactive pill
+                if (spec.interactiveAction != WidgetInteractiveAction.NONE) {
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(10.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color.Black.copy(alpha = 0.62f))
+                            .border(1.dp, ext.redAccent.copy(alpha = 0.55f), RoundedCornerShape(50))
+                            .clickable {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onInteractPreview()
+                            }
+                            .padding(horizontal = 9.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.TouchApp, contentDescription = null, tint = ext.redAccent, modifier = Modifier.size(11.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("TEST", fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp, color = Color.White)
+                    }
+                }
+
+                // Stationary centered live widget preview
+                val wFrac = when (draft.gridSize) {
+                    WidgetGridSize.SMALL_2X2 -> 0.44f
+                    WidgetGridSize.WIDE_4X2 -> 0.86f
+                    WidgetGridSize.LARGE_4X4 -> 0.52f
+                }
+
+                DotGridWidgetCard(
+                    config = draft,
+                    snapshot = snapshot,
+                    compactPreview = false,
+                    onClick = if (spec.interactiveAction != WidgetInteractiveAction.NONE) {
+                        {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             onInteractPreview()
                         }
-                        .padding(horizontal = 9.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Default.TouchApp, contentDescription = null, tint = ext.redAccent, modifier = Modifier.size(11.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("TEST", fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp, color = Color.White)
-                }
+                    } else null,
+                    modifier = Modifier
+                        .padding(top = 54.dp, bottom = 10.dp)
+                        .fillMaxWidth(wFrac)
+                        .shadow(10.dp, RoundedCornerShape(draft.cornerRadiusDp.coerceIn(10, 32).dp))
+                        .testTag("studio_live_preview")
+                )
             }
 
-            // Stationary centered live widget preview
-            val wFrac = when (draft.gridSize) {
-                WidgetGridSize.SMALL_2X2 -> 0.44f
-                WidgetGridSize.WIDE_4X2 -> 0.86f
-                WidgetGridSize.LARGE_4X4 -> 0.52f
-            }
-
-            DotGridWidgetCard(
-                config = draft,
-                snapshot = snapshot,
-                compactPreview = false,
-                onClick = if (spec.interactiveAction != WidgetInteractiveAction.NONE) {
-                    {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onInteractPreview()
-                    }
-                } else null,
-                modifier = Modifier
-                    .padding(top = 54.dp, bottom = 10.dp)
-                    .fillMaxWidth(wFrac)
-                    .shadow(10.dp, RoundedCornerShape(draft.cornerRadiusDp.coerceIn(10, 32).dp))
-                    .testTag("studio_live_preview")
-            )
-        }
-
-        Spacer(Modifier.height(10.dp))
-
-        // =========================================================================
+            Spacer(Modifier.height(10.dp))
         }
         EditorTools(
             labels = listOf("Style", "Size", "Content"),

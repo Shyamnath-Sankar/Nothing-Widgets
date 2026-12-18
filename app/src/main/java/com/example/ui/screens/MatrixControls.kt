@@ -1,5 +1,10 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -32,10 +37,13 @@ internal fun MatrixHeading(title: String, modifier: Modifier = Modifier) {
 @Composable
 internal fun Choice(label: String, selected: Boolean, modifier: Modifier = Modifier, click: () -> Unit) {
     val c = LocalDotGridColors.current
-    Box(modifier.heightIn(min = 48.dp).clip(CircleShape).background(if (selected) c.ink else c.cardSurface)
-        .selectable(selected, role = Role.Tab, onClick = click).padding(horizontal = 14.dp, vertical = 8.dp),
+    val fill by animateColorAsState(if (selected) c.ink else c.cardSurface, tween(TAP_MS), label = "Choice surface")
+    val ink by animateColorAsState(if (selected) c.canvas else c.ink, tween(TAP_MS), label = "Choice label")
+    val source = remember { MutableInteractionSource() }
+    Box(modifier.pressFeedback(source).heightIn(min = 48.dp).clip(CircleShape).background(fill)
+        .selectable(selected, interactionSource = source, indication = null, role = Role.Tab, onClick = click).padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center) {
-        Text(label, color = if (selected) c.canvas else c.ink, style = MaterialTheme.typography.labelLarge)
+        Text(label, color = ink, style = MaterialTheme.typography.labelLarge)
     }
 }
 

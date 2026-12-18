@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,6 +37,8 @@ import kotlinx.coroutines.withContext
  * - Renders cache misses off the main thread (Dispatchers.Default) while retaining the previous frame
  *   during live Studio customization so slider drags feel instantaneous and silky smooth.
  */
+private val previewSlots = Semaphore(2)
+
 @Composable
 fun DotGridWidgetCard(
     config: WidgetConfig,
@@ -59,27 +63,25 @@ fun DotGridWidgetCard(
         )
     }
 
-    val syncHit = HomeScreenBitmapRenderer.getCachedPreviewImage(cacheKey)
+    val syncHit = remember(cacheKey) { HomeScreenBitmapRenderer.getCachedPreviewImage(cacheKey) }
     var renderedImage by remember(config.widgetTypeId, config.gridSize) {
         mutableStateOf<ImageBitmap?>(syncHit)
     }
 
     LaunchedEffect(cacheKey) {
-        val hit = HomeScreenBitmapRenderer.getCachedPreviewImage(cacheKey)
-        if (hit != null) {
-            renderedImage = hit
-        } else {
-            val fresh = withContext(Dispatchers.Default) {
+        if (syncHit != null) {
+            renderedImage = syncHit
+            return@LaunchedEffect
+        }
+        // Skip obsolete slider positions and cards that leave the viewport immediately.
+        if (renderedImage != null || compactPreview) kotlinx.coroutines.delay(24L)
+        renderedImage = previewSlots.withPermit {
+            withContext(Dispatchers.Default) {
                 HomeScreenBitmapRenderer.getOrRenderCachedPreviewImage(
-                    context = context,
-                    cacheKey = cacheKey,
-                    config = config,
-                    snapshot = snapshot,
-                    overrideTheme = overrideTheme,
-                    maxSidePx = maxSidePx
+                    context = context, cacheKey = cacheKey, config = config, snapshot = snapshot,
+                    overrideTheme = overrideTheme, maxSidePx = maxSidePx
                 )
             }
-            renderedImage = fresh
         }
     }
 

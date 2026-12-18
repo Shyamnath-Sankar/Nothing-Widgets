@@ -157,7 +157,7 @@ fun MyWidgetsScreen(
             items(visible, key = { it.id }) { config ->
                 val menu = remember { mutableStateOf(false) }
                 val pinned = config.appWidgetId > 0
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(ext.cardSurface)
+                Column(Modifier.animateItem().fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(ext.cardSurface)
                     .padding(12.dp).testTag("saved_widget_${config.id}")) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.width(92.dp)) {
