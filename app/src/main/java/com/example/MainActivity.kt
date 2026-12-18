@@ -195,6 +195,9 @@ private fun AnyWidgetsAppShell(viewModel: DotGridViewModel) {
     var showHelpSheet by remember { mutableStateOf(false) }
 
     val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(currentRoute) {
+        snackbarHostState.currentSnackbarData?.dismiss()
+    }
     LaunchedEffect(snackbarMessage) {
         snackbarMessage?.let { msg ->
             snackbarHostState.showSnackbar(msg)

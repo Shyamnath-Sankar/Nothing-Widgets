@@ -139,7 +139,7 @@ internal fun BuilderInteractiveStage(
                         Text(
                             text = if (showGuides) "TAP ANY SLOT TO EDIT" else "PURE PREVIEW",
                             fontFamily = JetBrainsMonoFontFamily,
-                            fontSize = 9.sp,
+                            fontSize = 11.sp,
                             color = ext.mutedInk
                         )
                     }
@@ -156,7 +156,7 @@ internal fun BuilderInteractiveStage(
                         Text(
                             text = if (showGuides) "GUIDES ON" else "GUIDES OFF",
                             fontFamily = JetBrainsMonoFontFamily,
-                            fontSize = 8.5.sp,
+                            fontSize = 11.sp,
                             color = if (showGuides) ext.redAccent else ext.mutedInk
                         )
                     }
@@ -294,7 +294,7 @@ internal fun LayoutWireframeCard(
         Text(
             text = preset.label,
             fontFamily = JetBrainsMonoFontFamily,
-            fontSize = 9.sp,
+            fontSize = 11.sp,
             color = if (selected) ext.canvas else ext.ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -371,7 +371,7 @@ internal fun BuilderSectionTitle(title: String, trailing: String = "") {
         Text(
             text = title,
             fontFamily = JetBrainsMonoFontFamily,
-            fontSize = 10.sp,
+            fontSize = 12.sp,
             letterSpacing = 1.sp,
             color = ext.mutedInk
         )
@@ -379,7 +379,7 @@ internal fun BuilderSectionTitle(title: String, trailing: String = "") {
             Text(
                 text = trailing,
                 fontFamily = JetBrainsMonoFontFamily,
-                fontSize = 9.sp,
+                fontSize = 11.sp,
                 color = ext.redAccent
             )
         }

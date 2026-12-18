@@ -178,7 +178,7 @@ fun WidgetBuilderScreen(
                     Text(
                         text = "${draft.gridSize.label} · ${blueprint.layout.label} · ${slots.size} ${if (slots.size == 1) "SLOT" else "SLOTS"}",
                         fontFamily = JetBrainsMonoFontFamily,
-                        fontSize = 9.sp,
+                        fontSize = 11.sp,
                         color = ext.mutedInk
                     )
                 }
@@ -213,7 +213,7 @@ fun WidgetBuilderScreen(
         )
 
         // Slot Selector Strip + 1-Tap Swap
-        if (slots.size > 1) {
+        if (slots.size > 1 && activeTab == BuilderTab.ELEMENTS) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -243,7 +243,7 @@ fun WidgetBuilderScreen(
                             Text(
                                 text = "Slot ${idx + 1} · ${slot.element.shortLabel}",
                                 fontFamily = JetBrainsMonoFontFamily,
-                                fontSize = 9.sp,
+                                fontSize = 11.sp,
                                 color = if (selected) ext.canvas else ext.mutedInk
                             )
                         }
@@ -273,7 +273,7 @@ fun WidgetBuilderScreen(
                 ) {
                     Icon(Icons.Default.SwapHoriz, contentDescription = "Swap slot", tint = ext.ink, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("SWAP", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = ext.ink)
+                    Text("SWAP", fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp, color = ext.ink)
                 }
             }
         } else {
@@ -388,7 +388,7 @@ fun WidgetBuilderScreen(
                         }
                     }
 
-                    if (slots.size > 1) {
+                    if (slots.size > 1 && activeTab == BuilderTab.ELEMENTS) {
                         item {
                             Row(
                                 modifier = Modifier
@@ -470,7 +470,7 @@ fun WidgetBuilderScreen(
                                             .padding(vertical = 8.dp),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        Text(styleText, fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = if (sel) ext.canvas else ext.ink)
+                                        Text(styleText, fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp, color = if (sel) ext.canvas else ext.ink)
                                     }
                                 }
                             }
@@ -490,7 +490,7 @@ fun WidgetBuilderScreen(
                                         Text(
                                             ac.label,
                                             fontFamily = JetBrainsMonoFontFamily,
-                                            fontSize = 9.sp,
+                                            fontSize = 11.sp,
                                             color = if (sel) (if (ac == SlotAccentMode.RED_ACCENT) Color.White else ext.canvas) else ext.ink
                                         )
                                     }
@@ -506,7 +506,7 @@ fun WidgetBuilderScreen(
                                             .padding(vertical = 8.dp),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        Text(al.label, fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = if (sel) ext.canvas else ext.ink)
+                                        Text(al.label, fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp, color = if (sel) ext.canvas else ext.ink)
                                     }
                                 }
                             }
@@ -514,7 +514,7 @@ fun WidgetBuilderScreen(
                             OutlinedTextField(
                                 value = activeSlot.label,
                                 onValueChange = { v -> updateActiveSlot { it.copy(label = v.take(16)) } },
-                                label = { Text("SLOT TITLE", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp) },
+                                label = { Text("SLOT TITLE", fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp) },
                                 singleLine = true,
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = ext.redAccent,
@@ -532,7 +532,7 @@ fun WidgetBuilderScreen(
                                     OutlinedTextField(
                                         value = activeSlot.textValue,
                                         onValueChange = { v -> updateActiveSlot { it.copy(textValue = v.take(80)) } },
-                                        label = { Text("CUSTOM TEXT", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp) },
+                                        label = { Text("CUSTOM TEXT", fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp) },
                                         maxLines = 2,
                                         colors = OutlinedTextFieldDefaults.colors(
                                             focusedBorderColor = ext.redAccent,
@@ -557,7 +557,7 @@ fun WidgetBuilderScreen(
                                         ) {
                                             Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(Modifier.width(6.dp))
-                                            Text(if (draft.photoPath.isBlank()) "PICK PHOTO" else "CHANGE PHOTO", fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp)
+                                            Text(if (draft.photoPath.isBlank()) "PICK PHOTO" else "CHANGE PHOTO", fontFamily = JetBrainsMonoFontFamily, fontSize = 12.sp)
                                         }
                                         if (draft.photoPath.isNotBlank()) {
                                             IconButton(onClick = onClearPhoto) {
@@ -570,7 +570,7 @@ fun WidgetBuilderScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text("HIGH-CONTRAST MONOCHROME", fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp, color = ext.ink)
+                                        Text("HIGH-CONTRAST MONOCHROME", fontFamily = JetBrainsMonoFontFamily, fontSize = 12.sp, color = ext.ink)
                                         Switch(
                                             checked = draft.monochromePhoto,
                                             onCheckedChange = { c -> onDraftChange { it.copy(monochromePhoto = c) } },
@@ -585,7 +585,7 @@ fun WidgetBuilderScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text("DAILY GOAL: ${draft.goalValue}", fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp, color = ext.ink)
+                                        Text("DAILY GOAL: ${draft.goalValue}", fontFamily = JetBrainsMonoFontFamily, fontSize = 12.sp, color = ext.ink)
                                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                             IconButton(onClick = { onDraftChange { it.copy(goalValue = (it.goalValue - 1).coerceAtLeast(1)) } }) {
                                                 Icon(Icons.Default.Remove, contentDescription = "Decrease goal", tint = ext.ink)
@@ -604,7 +604,7 @@ fun WidgetBuilderScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text("TARGET: IN $days DAYS", fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp, color = ext.ink)
+                                        Text("TARGET: IN $days DAYS", fontFamily = JetBrainsMonoFontFamily, fontSize = 12.sp, color = ext.ink)
                                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                             IconButton(onClick = {
                                                 onDraftChange { it.copy(targetEpochMillis = System.currentTimeMillis() + ((days - 1).coerceAtLeast(1) * 86_400_000L)) }
@@ -626,7 +626,7 @@ fun WidgetBuilderScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text("24-HOUR FORMAT", fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp, color = ext.ink)
+                                        Text("24-HOUR FORMAT", fontFamily = JetBrainsMonoFontFamily, fontSize = 12.sp, color = ext.ink)
                                         Switch(
                                             checked = draft.use24Hour,
                                             onCheckedChange = { c -> onDraftChange { it.copy(use24Hour = c) } },
@@ -648,7 +648,7 @@ fun WidgetBuilderScreen(
                                                     .clickable { updateActiveSlot { it.copy(textValue = deck, label = deck) } }
                                                     .padding(horizontal = 10.dp, vertical = 6.dp)
                                             ) {
-                                                Text(deck, fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = if (sel) ext.canvas else ext.ink)
+                                                Text(deck, fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp, color = if (sel) ext.canvas else ext.ink)
                                             }
                                         }
                                     }
@@ -674,7 +674,7 @@ fun WidgetBuilderScreen(
                                         .clickable { onDraftChange { it.copy(themeMode = mode) } }
                                         .padding(horizontal = 14.dp, vertical = 9.dp)
                                 ) {
-                                    Text(mode.label.uppercase(Locale.US), fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp, color = if (selected) ext.canvas else ext.ink)
+                                    Text(mode.label.uppercase(Locale.US), fontFamily = JetBrainsMonoFontFamily, fontSize = 12.sp, color = if (selected) ext.canvas else ext.ink)
                                 }
                             }
                         }
@@ -717,7 +717,7 @@ fun WidgetBuilderScreen(
                                             .padding(vertical = 8.dp),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        Text(style.label.uppercase(Locale.US), fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = if (sel) ext.canvas else ext.ink)
+                                        Text(style.label.uppercase(Locale.US), fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp, color = if (sel) ext.canvas else ext.ink)
                                     }
                                 }
                             }
@@ -727,7 +727,7 @@ fun WidgetBuilderScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("DOT-MATRIX BACKDROP", fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp, color = ext.ink)
+                                Text("DOT-MATRIX BACKDROP", fontFamily = JetBrainsMonoFontFamily, fontSize = 12.sp, color = ext.ink)
                                 Switch(
                                     checked = draft.showDotBackdrop,
                                     onCheckedChange = { c -> onDraftChange { it.copy(showDotBackdrop = c) } },
@@ -748,7 +748,7 @@ fun WidgetBuilderScreen(
                                                 .padding(vertical = 7.dp),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Text(d.label.uppercase(Locale.US), fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = if (sel) ext.canvas else ext.ink)
+                                            Text(d.label.uppercase(Locale.US), fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp, color = if (sel) ext.canvas else ext.ink)
                                         }
                                     }
                                 }
@@ -759,7 +759,7 @@ fun WidgetBuilderScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("SIGNATURE RED ACCENT", fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp, color = ext.ink)
+                                Text("SIGNATURE RED ACCENT", fontFamily = JetBrainsMonoFontFamily, fontSize = 12.sp, color = ext.ink)
                                 Switch(
                                     checked = draft.showRedAccent,
                                     onCheckedChange = { c -> onDraftChange { it.copy(showRedAccent = c) } },
@@ -782,7 +782,7 @@ fun WidgetBuilderScreen(
                                         .clickable { commitBlueprint { it.copy(tapAction = tap) } }
                                         .padding(horizontal = 12.dp, vertical = 8.dp)
                                 ) {
-                                    Text(tap.label, fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = if (sel) ext.canvas else ext.ink)
+                                    Text(tap.label, fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp, color = if (sel) ext.canvas else ext.ink)
                                 }
                             }
                         }

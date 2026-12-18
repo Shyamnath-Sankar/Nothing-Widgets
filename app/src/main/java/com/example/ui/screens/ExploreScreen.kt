@@ -64,7 +64,7 @@ fun ExploreScreen(
     }
     // Rotate categories so the first viewport includes several kinds of widget.
     val catalog = remember {
-        val sections = groups.keys.map { group -> WidgetCatalog.allWidgets.filter { it.category == group } }
+        val sections = groups.keys.sortedBy { it == WidgetCategory.STUDIO }.map { group -> WidgetCatalog.allWidgets.filter { it.category == group } }
         (0 until sections.maxOf { it.size }).flatMap { index -> sections.mapNotNull { it.getOrNull(index) } }
     }
     val previews = remember(category, query, size) {
@@ -130,7 +130,7 @@ fun ExploreScreen(
                 Choice(group?.let { groups.getValue(it) } ?: "All", category == group) { onCategorySelected(group) }
             }
         }
-        LazyVerticalGrid(columns = GridCells.Adaptive(144.dp), state = grid,
+        LazyVerticalGrid(columns = GridCells.Adaptive(136.dp), state = grid,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item(span = { GridItemSpan(maxLineSpan) }) {

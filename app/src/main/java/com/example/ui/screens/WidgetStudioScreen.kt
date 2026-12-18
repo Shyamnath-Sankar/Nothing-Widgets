@@ -252,7 +252,7 @@ fun WidgetStudioScreen(
         label = "studio_stage_dot"
     )
     val stageHeight by animateDpAsState(
-        targetValue = if (draft.gridSize == WidgetGridSize.LARGE_4X4) 226.dp else 202.dp,
+        targetValue = if (draft.gridSize == WidgetGridSize.LARGE_4X4) 244.dp else 224.dp,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "studio_stage_height"
     )
@@ -284,7 +284,7 @@ fun WidgetStudioScreen(
                     Text(
                         text = spec.name.uppercase(Locale.US),
                         fontFamily = DotMatrixFontFamily,
-                        fontSize = 17.sp,
+                        fontSize = 20.sp,
                         color = ext.ink,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -298,7 +298,7 @@ fun WidgetStudioScreen(
                             draft.gridSize.label
                         ),
                         fontFamily = JetBrainsMonoFontFamily,
-                        fontSize = 9.sp,
+                        fontSize = 11.sp,
                         color = ext.mutedInk
                     )
                 }
@@ -319,7 +319,7 @@ fun WidgetStudioScreen(
             ) {
                 Icon(Icons.Default.Refresh, contentDescription = "Reset defaults", tint = ext.mutedInk, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("RESET", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = ext.ink)
+                Text("RESET", fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp, color = ext.ink)
             }
         }
 
@@ -367,7 +367,7 @@ fun WidgetStudioScreen(
                         Text(
                             text = label,
                             fontFamily = JetBrainsMonoFontFamily,
-                            fontSize = 8.sp,
+                            fontSize = 11.sp,
                             color = if (active) Color.Black else Color.White.copy(alpha = 0.82f)
                         )
                     }
@@ -392,7 +392,7 @@ fun WidgetStudioScreen(
                 ) {
                     Icon(Icons.Default.TouchApp, contentDescription = null, tint = ext.redAccent, modifier = Modifier.size(11.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("TAP TO TEST", fontFamily = JetBrainsMonoFontFamily, fontSize = 8.sp, color = Color.White)
+                    Text("TEST", fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp, color = Color.White)
                 }
             }
 
@@ -414,7 +414,7 @@ fun WidgetStudioScreen(
                     }
                 } else null,
                 modifier = Modifier
-                    .padding(top = 34.dp, bottom = 10.dp)
+                    .padding(top = 54.dp, bottom = 10.dp)
                     .fillMaxWidth(wFrac)
                     .shadow(10.dp, RoundedCornerShape(draft.cornerRadiusDp.coerceIn(10, 32).dp))
                     .testTag("studio_live_preview")
@@ -454,7 +454,7 @@ fun WidgetStudioScreen(
                                     items(CuratedStudioPresets, key = { it.id }) { preset ->
                                         Column(
                                             modifier = Modifier
-                                                .width(102.dp)
+                                                .width(124.dp)
                                                 .clip(RoundedCornerShape(16.dp))
                                                 .background(ext.pillSurface)
                                                 .border(1.dp, ext.hairline, RoundedCornerShape(16.dp))
@@ -497,7 +497,7 @@ fun WidgetStudioScreen(
                                             Text(
                                                 text = preset.label,
                                                 fontFamily = JetBrainsMonoFontFamily,
-                                                fontSize = 8.5.sp,
+                                                fontSize = 11.sp,
                                                 color = ext.ink,
                                                 maxLines = 1
                                             )
@@ -552,7 +552,7 @@ fun WidgetStudioScreen(
                                             Text(
                                                 text = mode.label.uppercase(Locale.US),
                                                 fontFamily = JetBrainsMonoFontFamily,
-                                                fontSize = 10.sp,
+                                                fontSize = 12.sp,
                                                 color = if (selected) ext.canvas else ext.ink
                                             )
                                         }
@@ -560,7 +560,7 @@ fun WidgetStudioScreen(
                                 }
                                 Spacer(Modifier.height(8.dp))
                                 Text(
-                                    text = "Auto-Night switches automatically to zero-glare OLED Night during your scheduled night hours.",
+                                    text = "Auto-night follows the schedule in Settings.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = ext.mutedInk
                                 )
@@ -683,7 +683,7 @@ fun WidgetStudioScreen(
                         // Dot Density & Border Style
                         item(key = "matrix_border") {
                             StudioSectionCard(title = "DOT MATRIX & FRAME BORDER") {
-                                Text("DOT GRID DENSITY", fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp, color = ext.mutedInk)
+                                Text("DOT GRID DENSITY", fontFamily = JetBrainsMonoFontFamily, fontSize = 12.sp, color = ext.mutedInk)
                                 Spacer(Modifier.height(8.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     DotDensity.entries.forEach { density ->
@@ -701,7 +701,7 @@ fun WidgetStudioScreen(
                                 }
 
                                 Spacer(Modifier.height(14.dp))
-                                Text("FRAME BORDER", fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp, color = ext.mutedInk)
+                                Text("FRAME BORDER", fontFamily = JetBrainsMonoFontFamily, fontSize = 12.sp, color = ext.mutedInk)
                                 Spacer(Modifier.height(8.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     WidgetBorderStyle.entries.forEach { style ->
@@ -752,7 +752,7 @@ fun WidgetStudioScreen(
                                         Text(
                                             text = "PHOTO",
                                             fontFamily = JetBrainsMonoFontFamily,
-                                            fontSize = 9.sp,
+                                            fontSize = 11.sp,
                                             color = ext.mutedInk
                                         )
                                         Spacer(Modifier.height(8.dp))
@@ -778,7 +778,7 @@ fun WidgetStudioScreen(
                                                 Text(
                                                     text = if (draft.photoPath.isBlank()) "PICK PHOTO" else "CHANGE PHOTO",
                                                     fontFamily = JetBrainsMonoFontFamily,
-                                                    fontSize = 10.sp
+                                                    fontSize = 12.sp
                                                 )
                                             }
                                             if (draft.photoPath.isNotBlank()) {
@@ -795,7 +795,7 @@ fun WidgetStudioScreen(
                                         }
                                         if (draft.widgetTypeId == "studio_photo_mono" || draft.widgetTypeId == "studio_photo_quote") {
                                             Spacer(Modifier.height(10.dp))
-                                            Text("PHOTO SHAPE", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = ext.mutedInk)
+                                            Text("PHOTO SHAPE", fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp, color = ext.mutedInk)
                                             Spacer(Modifier.height(6.dp))
                                             val isCircle = (draft.bitmaskState and 1) == 1
                                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -832,7 +832,7 @@ fun WidgetStudioScreen(
                                         )
                                         if (spec.customFieldType == WidgetCustomFieldType.PHOTO_AND_QUOTE) {
                                             Spacer(Modifier.height(10.dp))
-                                            Text("QUOTE DECK", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = ext.mutedInk)
+                                            Text("QUOTE DECK", fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp, color = ext.mutedInk)
                                             Spacer(Modifier.height(6.dp))
                                             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                                 items(WidgetCatalog.quoteDeckLabels.indices.toList()) { idx ->
@@ -858,7 +858,7 @@ fun WidgetStudioScreen(
                                     WidgetCustomFieldType.CUSTOM_QUOTE -> {
                                         if (draft.widgetTypeId == "studio_quote_stoic" || draft.widgetTypeId == "studio_typewriter_slip") {
                                             Spacer(Modifier.height(12.dp))
-                                            Text("QUOTE DECK", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = ext.mutedInk)
+                                            Text("QUOTE DECK", fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp, color = ext.mutedInk)
                                             Spacer(Modifier.height(6.dp))
                                             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                                 items(WidgetCatalog.quoteDeckLabels.indices.toList()) { idx ->
@@ -873,7 +873,7 @@ fun WidgetStudioScreen(
                                             }
                                         }
                                         Spacer(Modifier.height(12.dp))
-                                        Text("QUICK QUOTE STARTERS", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = ext.mutedInk)
+                                        Text("QUICK QUOTE STARTERS", fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp, color = ext.mutedInk)
                                         Spacer(Modifier.height(6.dp))
                                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                             items(QuickQuoteStarters) { (q, author) ->
@@ -913,7 +913,7 @@ fun WidgetStudioScreen(
 
                                     WidgetCustomFieldType.TIMEZONE -> {
                                         Spacer(Modifier.height(12.dp))
-                                        Text("SECOND WORLD CITY", fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp, color = ext.mutedInk)
+                                        Text("SECOND WORLD CITY", fontFamily = JetBrainsMonoFontFamily, fontSize = 12.sp, color = ext.mutedInk)
                                         Spacer(Modifier.height(8.dp))
                                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                             items(WidgetCatalog.curatedTimezones) { (tzId, cityLabel) ->
@@ -1001,7 +1001,7 @@ fun WidgetStudioScreen(
 
                                     WidgetCustomFieldType.POMODORO_MINUTES -> {
                                         Spacer(Modifier.height(12.dp))
-                                        Text("FOCUS SESSION LENGTH", fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp, color = ext.mutedInk)
+                                        Text("FOCUS SESSION LENGTH", fontFamily = JetBrainsMonoFontFamily, fontSize = 12.sp, color = ext.mutedInk)
                                         Spacer(Modifier.height(8.dp))
                                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                             listOf(15, 25, 45, 60).forEach { mins ->
@@ -1118,7 +1118,7 @@ private fun InteractiveBehaviorCard(
         ) {
             Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text(actionLabel, fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp)
+            Text(actionLabel, fontFamily = JetBrainsMonoFontFamily, fontSize = 12.sp)
         }
 
         if (isConnectivity) {
@@ -1157,7 +1157,7 @@ private fun StudioSectionCard(
             Text(
                 text = title,
                 fontFamily = JetBrainsMonoFontFamily,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 letterSpacing = 1.sp,
                 color = ext.mutedInk
             )
@@ -1189,7 +1189,7 @@ private fun StudioPillOption(
         Text(
             text = label.uppercase(Locale.US),
             fontFamily = JetBrainsMonoFontFamily,
-            fontSize = 10.sp,
+            fontSize = 12.sp,
             color = if (selected) ext.canvas else ext.ink,
             maxLines = 1
         )
@@ -1208,8 +1208,8 @@ private fun StudioSliderRow(
     val ext = LocalDotGridColors.current
     Column {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label, fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp, color = ext.mutedInk)
-            Text(valueText, fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp, color = ext.redAccent)
+            Text(label, fontFamily = JetBrainsMonoFontFamily, fontSize = 12.sp, color = ext.mutedInk)
+            Text(valueText, fontFamily = JetBrainsMonoFontFamily, fontSize = 12.sp, color = ext.redAccent)
         }
         Slider(
             value = value.coerceIn(range.start, range.endInclusive),
@@ -1272,7 +1272,7 @@ private fun StudioTextField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label, fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp) },
+        label = { Text(label, fontFamily = JetBrainsMonoFontFamily, fontSize = 12.sp) },
         singleLine = true,
         shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(
@@ -1299,7 +1299,7 @@ private fun StudioStepperRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp, color = ext.mutedInk)
+        Text(label, fontFamily = JetBrainsMonoFontFamily, fontSize = 12.sp, color = ext.mutedInk)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             IconButton(
                 onClick = onDecrement,
