@@ -43,6 +43,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
@@ -235,7 +236,7 @@ private fun AnyWidgetsAppShell(viewModel: DotGridViewModel) {
                     androidx.compose.material3.NavigationBar(containerColor = ext.cardSurface) {
                         navItems.forEach { item ->
                             val selected = item.route == currentRoute
-                            androidx.compose.material3.NavigationBarItem(
+                            NavigationBarItem(
                                 modifier = Modifier.testTag(item.testTag),
                                 selected = selected,
                                 onClick = { navigateTopLevel(item.route) },
