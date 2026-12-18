@@ -388,7 +388,7 @@ fun WidgetBuilderScreen(
                         }
                     }
 
-                    if (slots.size > 1 && activeTab == BuilderTab.ELEMENTS) {
+                    if (slots.size > 1) {
                         item {
                             Row(
                                 modifier = Modifier
