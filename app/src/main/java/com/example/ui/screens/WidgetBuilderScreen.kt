@@ -231,13 +231,14 @@ fun WidgetBuilderScreen(
                                 .clickable {
                                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     selectedSlotIndex = idx
+                                    activeTab = BuilderTab.ELEMENTS
                                 }
                                 .padding(horizontal = 10.dp, vertical = 6.dp)
                                 .testTag("builder_slot_pill_$idx"),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "S${idx + 1} · ${slot.element.shortLabel}",
+                                text = "Slot ${idx + 1} · ${slot.element.shortLabel}",
                                 fontFamily = JetBrainsMonoFontFamily,
                                 fontSize = 9.sp,
                                 color = if (selected) ext.canvas else ext.mutedInk
@@ -434,7 +435,7 @@ fun WidgetBuilderScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text("SEPARATE SLOT TILES", fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp, color = ext.ink)
-                                    Text("Wrap each module in a subtle Nothing card", fontSize = 11.sp, color = ext.mutedInk)
+                                    Text("Give each slot its own background", fontSize = 11.sp, color = ext.mutedInk)
                                 }
                                 Switch(
                                     checked = blueprint.showSlotCards,
@@ -449,7 +450,7 @@ fun WidgetBuilderScreen(
                 BuilderTab.ELEMENTS -> {
                     item {
                         BuilderSectionTitle(
-                            title = "SELECT ELEMENT FOR SLOT ${safeSlotIdx + 1}",
+                            title = "CHOOSE CONTENT FOR SLOT ${safeSlotIdx + 1}",
                             trailing = activeSlot.element.shortLabel
                         )
                         ElementPickerGrid(
@@ -546,7 +547,7 @@ fun WidgetBuilderScreen(
                             OutlinedTextField(
                                 value = activeSlot.label,
                                 onValueChange = { v -> updateActiveSlot { it.copy(label = v.take(16)) } },
-                                label = { Text("SLOT HEADER LABEL", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp) },
+                                label = { Text("SLOT TITLE", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp) },
                                 singleLine = true,
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = ext.redAccent,
@@ -564,7 +565,7 @@ fun WidgetBuilderScreen(
                                     OutlinedTextField(
                                         value = activeSlot.textValue,
                                         onValueChange = { v -> updateActiveSlot { it.copy(textValue = v.take(80)) } },
-                                        label = { Text("CUSTOM TEXT / MOTTO", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp) },
+                                        label = { Text("CUSTOM TEXT", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp) },
                                         maxLines = 2,
                                         colors = OutlinedTextFieldDefaults.colors(
                                             focusedBorderColor = ext.redAccent,

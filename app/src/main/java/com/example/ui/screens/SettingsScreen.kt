@@ -85,7 +85,7 @@ fun SettingsScreen(
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "POWER & ECO",
+                        text = "SETTINGS",
                         fontFamily = DotMatrixFontFamily,
                         fontSize = 24.sp,
                         color = ext.ink
@@ -99,7 +99,7 @@ fun SettingsScreen(
                     )
                 }
                 Text(
-                    text = "ZERO-NETWORK OFFLINE · PLAY-COMPLIANT WIDGET ENGINE",
+                    text = "Battery, device controls and appearance",
                     fontFamily = JetBrainsMonoFontFamily,
                     fontSize = 10.sp,
                     color = ext.mutedInk
@@ -109,7 +109,7 @@ fun SettingsScreen(
 
         // 1. Low-Battery Footprint & Widget Refresh Engine
         item(key = "battery_footprint") {
-            SettingsCard(title = "LOW-BATTERY FOOTPRINT & WORKMANAGER") {
+            SettingsCard(title = "BATTERY & REFRESH") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -123,7 +123,7 @@ fun SettingsScreen(
                             color = ext.ink
                         )
                         Text(
-                            text = "ZERO NETWORK CALLS · 100% ON-DEVICE",
+                            text = "Widget data stays on this device",
                             fontFamily = JetBrainsMonoFontFamily,
                             fontSize = 9.sp,
                             color = ext.mutedInk
@@ -237,7 +237,7 @@ fun SettingsScreen(
 
         // 2. Live Connectivity & Earphones/Buds Quick Panels
         item(key = "connectivity_hub") {
-            SettingsCard(title = "CONNECTIVITY & EARPHONES (BUDS) PANELS") {
+            SettingsCard(title = "DEVICE CONTROLS") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -287,7 +287,7 @@ fun SettingsScreen(
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = "Uses official Android Settings Panels & AudioManager to monitor Wi-Fi, Internet, Bluetooth, and Earphones/Buds with zero invasive permissions.",
+                    text = "Tap a control to open its Android settings.",
                     style = MaterialTheme.typography.bodySmall,
                     color = ext.mutedInk
                 )
@@ -296,7 +296,7 @@ fun SettingsScreen(
 
         // 3. Appearance & Auto-Night Schedule
         item(key = "appearance_settings") {
-            SettingsCard(title = "THEME, NIGHTING SCHEDULE & CLOCK") {
+            SettingsCard(title = "APPEARANCE & TIME") {
                 Text("APP SURFACE MODE", fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp, color = ext.mutedInk)
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -369,7 +369,7 @@ fun SettingsScreen(
 
         // 4. Home Screen Placement & Play Policy Privacy Card
         item(key = "guide_card") {
-            SettingsCard(title = "HOME SCREEN PLACEMENT & PRIVACY") {
+            SettingsCard(title = "WIDGET GUIDE") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.VerifiedUser,
@@ -379,7 +379,7 @@ fun SettingsScreen(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = "ZERO DANGEROUS PERMISSIONS",
+                        text = "ADD TO HOME SCREEN",
                         fontFamily = JetBrainsMonoFontFamily,
                         fontSize = 10.sp,
                         color = ext.ink
@@ -387,10 +387,9 @@ fun SettingsScreen(
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "1. Tap any of the ${WidgetCatalog.allWidgets.size} widgets to customize theme, radius, opacity, dot density, quotes, or pick a photo via Android Photo Picker.\n" +
-                        "2. Press PIN TO HOME to add it straight to your Android Home Screen with a live preview.\n" +
-                        "3. Or long-press your Home Screen → Widgets → AnyWidgets (2×2, 4×2, or 4×4).\n" +
-                        "4. Tap the top-right corner of any placed widget to reconfigure it anytime.",
+                    text = "1. Choose a design in Explore.\n\n" +
+                        "2. Customize it and tap Pin to Home. Confirm the placement in Android.\n\n" +
+                        "3. To keep a design for later, tap Save and find it in My Widgets.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = ext.mutedInk
                 )
@@ -411,7 +410,7 @@ fun SettingsScreen(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = "REPLAY ONBOARDING ANIMATION",
+                        text = "REPLAY INTRODUCTION",
                         fontFamily = JetBrainsMonoFontFamily,
                         fontSize = 11.sp,
                         color = ext.ink

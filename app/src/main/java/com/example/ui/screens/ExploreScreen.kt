@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -81,6 +82,7 @@ fun ExploreScreen(
     onCloseGallery: () -> Unit,
     onCategorySelected: (WidgetCategory?) -> Unit,
     onSearchQueryChange: (String) -> Unit,
+    onHelp: () -> Unit,
     onSyncWidgetsClick: () -> Unit,
     onWidgetSelected: (WidgetSpec) -> Unit,
     modifier: Modifier = Modifier
@@ -100,7 +102,9 @@ fun ExploreScreen(
         )
     } else {
         HomeBentoHubScreen(
-            ultraEcoMode = snapshot.settings.ultraEcoMode,
+            snapshot = snapshot,
+            onHelp = onHelp,
+            onWidgetSelected = onWidgetSelected,
             pinnedCount = pinnedCount,
             currentSurfaceMode = currentSurfaceMode,
             onCycleSurfaceMode = onCycleSurfaceMode,
@@ -113,11 +117,13 @@ fun ExploreScreen(
 
 @Composable
 private fun HomeBentoHubScreen(
-    ultraEcoMode: Boolean,
+    snapshot: LiveSnapshot,
+    onWidgetSelected: (WidgetSpec) -> Unit,
     pinnedCount: Int,
     currentSurfaceMode: AppSurfaceMode,
     onCycleSurfaceMode: () -> Unit,
     onOpenCategory: (WidgetCategory?) -> Unit,
+    onHelp: () -> Unit,
     onSyncWidgetsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -132,14 +138,13 @@ private fun HomeBentoHubScreen(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 126.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // 1. Minimalist HOME Top Header + Single-Tap Theme Mode Pill (exact screenshot layout)
         item(key = "home_header") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     Image(
                         painter = painterResource(id = R.drawable.anywidgets_logo),
                         contentDescription = stringResource(R.string.app_name),
@@ -151,14 +156,17 @@ private fun HomeBentoHubScreen(
                     )
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        text = "HOME",
+                        text = "EXPLORE",
                         fontFamily = DotMatrixFontFamily,
-                        fontSize = 30.sp,
+                        fontSize = 24.sp,
                         letterSpacing = 2.sp,
                         color = ext.ink
                     )
                 }
 
+                IconButton(onClick = onHelp, modifier = Modifier.testTag("floating_help_btn")) {
+                    Icon(Icons.Outlined.HelpOutline, "How to add widgets", tint = ext.ink)
+                }
                 val (modeLabel, modeIcon) = when (currentSurfaceMode) {
                     AppSurfaceMode.LIGHT -> "LIGHT" to Icons.Default.LightMode
                     AppSurfaceMode.DARK -> "DARK" to Icons.Default.DarkMode
@@ -171,7 +179,7 @@ private fun HomeBentoHubScreen(
                         .background(ext.cardSurface)
                         .border(1.dp, ext.hairline, RoundedCornerShape(50))
                         .clickable(onClick = onCycleSurfaceMode)
-                        .padding(horizontal = 14.dp, vertical = 9.dp)
+                        .padding(horizontal = 10.dp, vertical = 16.dp)
                         .testTag("home_theme_pill"),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -200,39 +208,52 @@ private fun HomeBentoHubScreen(
             }
         }
 
-        // 2. Hero SYSTEM_READOUT Card
-        item(key = "system_readout") {
-            SystemReadoutHeroCard(
-                totalWidgets = WidgetCatalog.allWidgets.size,
-                pinnedCount = pinnedCount,
-                ultraEcoMode = ultraEcoMode,
-                onExploreAllClick = { onOpenCategory(null) }
-            )
-        }
-
-        // 3. Signature Red Action Bar
-        item(key = "eco_banner") {
-            RedEcoActionBanner(onSyncClick = onSyncWidgetsClick)
-        }
-
-        // 4. Spotlight Row: TRY THE LATEST WIDGETS + NEW Starburst Card
-        item(key = "spotlight_row") {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
+        item(key = "start") {
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))
+                    .background(ext.cardSurface).padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                LatestWidgetsLaserCard(
-                    onClick = { onOpenCategory(WidgetCategory.NIGHTING) },
-                    modifier = Modifier.weight(1f)
-                )
-                NewStarburstBadgeCard(
-                    onClick = { onOpenCategory(WidgetCategory.CONTROLS) },
-                    modifier = Modifier.weight(1f)
-                )
+                Text("Choose a widget", style = MaterialTheme.typography.headlineSmall, color = ext.ink)
+                Text("Tap a preview to customize it, then choose Pin to Home.",
+                    style = MaterialTheme.typography.bodyLarge, color = ext.mutedInk)
+                Row(
+                    Modifier.fillMaxWidth().clip(CircleShape).background(ext.ink)
+                        .clickable { onOpenCategory(null) }.testTag("hero_explore_all_btn")
+                        .padding(horizontal = 18.dp, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(Icons.Default.Search, null, tint = ext.canvas)
+                    Text("Browse all ${WidgetCatalog.allWidgets.size} widgets", color = ext.canvas,
+                        style = MaterialTheme.typography.titleMedium)
+                }
             }
         }
-
-        // 5. All 7 Tactile Category Squircle Cards (2-column grid with centered label below each card)
+        item(key = "picks") {
+            Text("QUICK PICKS", fontFamily = DotMatrixFontFamily, fontSize = 20.sp, color = ext.ink)
+            Spacer(Modifier.height(12.dp))
+            val picks = remember {
+                WidgetCatalog.allWidgets.filter { it.defaultSize == WidgetGridSize.SMALL_2X2 }
+                    .distinctBy { it.category }.take(6)
+            }
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                items(picks, key = { it.typeId }) { spec ->
+                    val config = remember(spec.typeId, currentSurfaceMode, snapshot.settings.use24Hour) {
+                        WidgetCatalog.createDefaultConfig(spec, currentSurfaceMode.previewMode(), snapshot.settings.use24Hour)
+                    }
+                    Column(Modifier.width(154.dp)) {
+                        DotGridWidgetCard(config = config, snapshot = snapshot, overrideTheme = config.themeMode,
+                            compactPreview = true, onClick = { onWidgetSelected(spec) }, modifier = Modifier.fillMaxWidth())
+                        Text(spec.name, color = ext.ink, style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.fillMaxWidth().clickable { onWidgetSelected(spec) }.padding(vertical = 10.dp))
+                    }
+                }
+            }
+        }
+        item(key = "categories") {
+            Text("CATEGORIES", fontFamily = DotMatrixFontFamily, fontSize = 20.sp, color = ext.ink)
+        }
         items(categoryPairs, key = { pair -> pair.joinToString("_") { it.name } }) { pair ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -240,11 +261,10 @@ private fun HomeBentoHubScreen(
             ) {
                 pair.forEach { cat ->
                     val count = remember(cat) { WidgetCatalog.allWidgets.count { it.category == cat } }
-                    val isNewCat = cat == WidgetCategory.CONTROLS || cat == WidgetCategory.STUDIO || cat == WidgetCategory.NIGHTING
                     CategoryHubCard(
                         category = cat,
                         count = count,
-                        showNewTag = isNewCat,
+                        showNewTag = false,
                         onClick = { onOpenCategory(cat) },
                         modifier = Modifier.weight(1f)
                     )
@@ -252,6 +272,12 @@ private fun HomeBentoHubScreen(
                 if (pair.size == 1) {
                     Spacer(modifier = Modifier.weight(1f))
                 }
+            }
+        }
+        item(key = "refresh") {
+            androidx.compose.material3.OutlinedButton(onClick = onSyncWidgetsClick,
+                modifier = Modifier.fillMaxWidth().testTag("eco_sync_banner")) {
+                Text(if (pinnedCount > 0) "Refresh pinned widgets ($pinnedCount)" else "Refresh widgets")
             }
         }
     }
@@ -276,12 +302,7 @@ private fun WidgetGalleryScreen(
 ) {
     val ext = LocalDotGridColors.current
     var selectedSizeFilter by remember { mutableStateOf<WidgetGridSize?>(null) }
-    val previewTheme = when (currentSurfaceMode) {
-        AppSurfaceMode.LIGHT -> WidgetThemeMode.LIGHT
-        AppSurfaceMode.DARK -> WidgetThemeMode.DARK
-        AppSurfaceMode.OLED_NIGHT -> WidgetThemeMode.OLED_NIGHT
-        AppSurfaceMode.SYSTEM -> WidgetThemeMode.SYSTEM
-    }
+    val previewTheme = currentSurfaceMode.previewMode()
 
     val filteredWidgets = remember(exploreState.selectedCategory, exploreState.searchQuery, selectedSizeFilter) {
         val q = exploreState.searchQuery.trim().lowercase(Locale.US)
@@ -355,7 +376,7 @@ private fun WidgetGalleryScreen(
                                 maxLines = 1
                             )
                             Text(
-                                text = "${filteredWidgets.size} WIDGETS · TRUE HOME SCREEN SHAPE",
+                                text = "${filteredWidgets.size} WIDGETS · TAP TO EDIT",
                                 fontFamily = JetBrainsMonoFontFamily,
                                 fontSize = 9.sp,
                                 color = ext.mutedInk
@@ -369,7 +390,7 @@ private fun WidgetGalleryScreen(
                             .background(ext.cardSurface)
                             .border(1.dp, ext.hairline, RoundedCornerShape(50))
                             .clickable(onClick = onCycleSurfaceMode)
-                            .padding(horizontal = 12.dp, vertical = 7.dp)
+                            .padding(horizontal = 12.dp, vertical = 16.dp)
                             .testTag("gallery_theme_toggle")
                     ) {
                         Text(
@@ -389,7 +410,7 @@ private fun WidgetGalleryScreen(
                     singleLine = true,
                     placeholder = {
                         Text(
-                            text = "Search wi-fi, buds, photo, quote, clock...",
+                            text = "Search widgets",
                             style = MaterialTheme.typography.bodyMedium,
                             color = ext.mutedInk
                         )
@@ -495,10 +516,15 @@ private fun WidgetGalleryScreen(
                     Text("NO MATCHING WIDGETS", fontFamily = DotMatrixFontFamily, fontSize = 20.sp, color = ext.ink)
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "Try searching for wi-fi, buds, photo, quote, moon, or clock.",
+                        text = "Try another name or clear the category and size filters.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = ext.mutedInk
                     )
+                    androidx.compose.material3.TextButton(onClick = {
+                        selectedSizeFilter = null
+                        onCategorySelected(null)
+                        onSearchQueryChange("")
+                    }) { Text("Show all widgets") }
                 }
             }
         } else {
@@ -528,7 +554,7 @@ private fun WidgetGalleryScreen(
                                 .testTag("widget_card_${spec.typeId}")
                         )
                         Spacer(Modifier.height(6.dp))
-                        WidgetSpecCaptionRow(spec = spec, modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp))
+                        WidgetSpecCaptionRow(spec = spec, modifier = Modifier.fillMaxWidth().clickable { onWidgetSelected(spec) }.padding(horizontal = 4.dp))
                     }
                 } else {
                     Row(
@@ -556,7 +582,7 @@ private fun WidgetGalleryScreen(
                                         .testTag("widget_card_${spec.typeId}")
                                 )
                                 Spacer(Modifier.height(6.dp))
-                                WidgetSpecCaptionRow(spec = spec, modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp))
+                                WidgetSpecCaptionRow(spec = spec, modifier = Modifier.fillMaxWidth().clickable { onWidgetSelected(spec) }.padding(horizontal = 4.dp))
                             }
                         }
                         if (rowSpecs.size == 1) {
@@ -616,7 +642,7 @@ private fun CategoryFilterChip(
             .background(if (selected) ext.ink else ext.cardSurface)
             .border(1.dp, if (selected) ext.ink else ext.hairline, RoundedCornerShape(50))
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 9.dp)
+            .padding(horizontal = 10.dp, vertical = 16.dp)
             .testTag(tag),
         contentAlignment = Alignment.Center
     ) {
@@ -635,3 +661,10 @@ private fun CategoryFilterChip(
         }
     }
 }
+
+private fun AppSurfaceMode.previewMode() = when (this) {
+        AppSurfaceMode.LIGHT -> WidgetThemeMode.LIGHT
+        AppSurfaceMode.DARK -> WidgetThemeMode.DARK
+        AppSurfaceMode.OLED_NIGHT -> WidgetThemeMode.OLED_NIGHT
+        AppSurfaceMode.SYSTEM -> WidgetThemeMode.SYSTEM
+    }

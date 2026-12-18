@@ -34,6 +34,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -74,6 +78,31 @@ fun MyWidgetsScreen(
 ) {
     val ext = LocalDotGridColors.current
 
+    val pendingDelete = remember { mutableStateOf<WidgetConfig?>(null) }
+    val clearAll = remember { mutableStateOf(false) }
+    val target = pendingDelete.value
+    if (clearAll.value || target != null) {
+        val dismiss = {
+            pendingDelete.value = null
+            clearAll.value = false
+        }
+        AlertDialog(
+            onDismissRequest = dismiss,
+            title = { Text(if (target == null) "Delete all saved widgets?" else "Delete this widget?") },
+            text = {
+                val name = target?.customName ?: "All saved designs"
+                Text("$name will be deleted. This cannot be undone.")
+            },
+            dismissButton = { TextButton(onClick = dismiss) { Text("Cancel") } },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (target == null) onClearAll() else onDelete(target)
+                    dismiss()
+                }) { Text(if (target == null) "Delete all" else "Delete", color = ext.redAccent) }
+            }
+        )
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -112,7 +141,7 @@ fun MyWidgetsScreen(
                     .clip(RoundedCornerShape(50))
                     .background(ext.ink)
                     .clickable(onClick = onCreateCustomWidget)
-                    .padding(horizontal = 14.dp, vertical = 9.dp)
+                    .padding(horizontal = 14.dp, vertical = 14.dp)
                     .testTag("header_create_widget_btn"),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -156,14 +185,14 @@ fun MyWidgetsScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "YOUR WORKSPACE IS CLEAN",
+                            text = "NO SAVED WIDGETS YET",
                             fontFamily = DotMatrixFontFamily,
                             fontSize = 18.sp,
                             color = ext.ink
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            text = "No pre-filled defaults here. Build your own custom multi-element widget above or pick from ${WidgetCatalog.allWidgets.size} ready-made designs.",
+                            text = "Choose a template and tap Save to keep it here. You can edit it or pin it to your home screen later.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = ext.mutedInk
                         )
@@ -205,7 +234,7 @@ fun MyWidgetsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "SAVED WORKSPACE (${savedWidgets.size})",
+                            text = "SAVED DESIGNS (${savedWidgets.size})",
                             fontFamily = JetBrainsMonoFontFamily,
                             fontSize = 10.sp,
                             color = ext.mutedInk
@@ -217,7 +246,7 @@ fun MyWidgetsScreen(
                             color = ext.redAccent,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(50))
-                                .clickable(onClick = onClearAll)
+                                .clickable { clearAll.value = true }
                                 .padding(horizontal = 10.dp, vertical = 6.dp)
                                 .testTag("clear_all_saved_widgets_btn")
                         )
@@ -352,7 +381,7 @@ fun MyWidgetsScreen(
                                 IconButton(onClick = { onDuplicate(config) }, modifier = Modifier.testTag("dup_saved_${config.id}")) {
                                     Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.cd_duplicate_widget), tint = ext.mutedInk, modifier = Modifier.size(18.dp))
                                 }
-                                IconButton(onClick = { onDelete(config) }, modifier = Modifier.testTag("del_saved_${config.id}")) {
+                                IconButton(onClick = { pendingDelete.value = config }, modifier = Modifier.testTag("del_saved_${config.id}")) {
                                     Icon(Icons.Default.DeleteOutline, contentDescription = stringResource(R.string.cd_delete_widget), tint = ext.redAccent, modifier = Modifier.size(18.dp))
                                 }
                             }
@@ -408,14 +437,14 @@ private fun MakeYourOwnWidgetCard(
             Spacer(Modifier.height(12.dp))
 
             Text(
-                text = "MAKE YOUR OWN WIDGET",
+                text = "BUILD FROM SCRATCH",
                 fontFamily = DotMatrixFontFamily,
                 fontSize = if (isHero) 24.sp else 20.sp,
                 color = ext.ink
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "Pick a grid, tap any slot, and drop in clocks, battery, Wi-Fi, lunar phase, photos, quotes, counters, or custom text.",
+                text = "Choose a layout, then tap each slot to add a clock, photo, battery level or text.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = ext.mutedInk
             )

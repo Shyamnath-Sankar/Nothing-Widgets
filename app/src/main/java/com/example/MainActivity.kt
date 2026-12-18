@@ -31,10 +31,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.DashboardCustomize
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.DashboardCustomize
 import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Home
@@ -205,7 +205,7 @@ private fun AnyWidgetsAppShell(viewModel: DotGridViewModel) {
         listOf(
             NavDestinationItem(Routes.EXPLORE, R.string.nav_explore, Icons.Filled.Home, Icons.Outlined.Home, "nav_explore"),
             NavDestinationItem(Routes.MY_WIDGETS, R.string.nav_my_widgets, Icons.Filled.DashboardCustomize, Icons.Outlined.DashboardCustomize, "nav_my_widgets"),
-            NavDestinationItem(Routes.SETTINGS, R.string.nav_settings, Icons.Filled.Bolt, Icons.Outlined.Bolt, "nav_settings")
+            NavDestinationItem(Routes.SETTINGS, R.string.nav_settings, Icons.Filled.Settings, Icons.Outlined.Settings, "nav_settings")
         )
     }
 
@@ -302,6 +302,7 @@ private fun AnyWidgetsAppShell(viewModel: DotGridViewModel) {
                                 onCloseGallery = viewModel::closeCategoryGallery,
                                 onCategorySelected = viewModel::selectCategory,
                                 onSearchQueryChange = viewModel::updateSearchQuery,
+                                onHelp = { showHelpSheet = true },
                                 onSyncWidgetsClick = viewModel::refreshAllHomeWidgetsNow,
                                 onWidgetSelected = { spec ->
                                     viewModel.openStudioForCatalogWidget(spec.typeId)
@@ -400,35 +401,6 @@ private fun AnyWidgetsAppShell(viewModel: DotGridViewModel) {
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         horizontalAlignment = Alignment.End
                     ) {
-                        // Compact floating ? HELP chip tucked right above the dock
-                        Row(
-                            modifier = Modifier
-                                .padding(bottom = 10.dp)
-                                .shadow(6.dp, RoundedCornerShape(50))
-                                .clip(RoundedCornerShape(50))
-                                .background(ext.cardSurface.copy(alpha = 0.96f))
-                                .border(1.dp, ext.hairline, RoundedCornerShape(50))
-                                .clickable { showHelpSheet = true }
-                                .padding(horizontal = 14.dp, vertical = 8.dp)
-                                .testTag("floating_help_btn"),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.HelpOutline,
-                                contentDescription = "Widget placement help",
-                                tint = ext.redAccent,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                text = "HELP",
-                                fontFamily = DotMatrixFontFamily,
-                                fontSize = 11.sp,
-                                letterSpacing = 1.sp,
-                                color = ext.redAccent
-                            )
-                        }
-
                         // Translucent Floating Pill Navigation Dock
                         Row(
                             modifier = Modifier
@@ -494,10 +466,9 @@ private fun AnyWidgetsAppShell(viewModel: DotGridViewModel) {
                 }
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    text = "• 1-Tap Pinning: Open any widget → customize theme, shape & photo → tap PIN TO HOME.\n" +
-                        "• Exact Shape & Orientation: Every 2×2, 4×2, and 4×4 widget renders with the exact same aspect ratio and look as seen in the app, and auto-adapts cleanly if you resize it on your Home Screen.\n" +
-                        "• Quick Reconfigure: Tap the top-right corner of any placed widget to reopen its settings anytime.\n" +
-                        "• Play-Safe Privacy: Uses Android Photo Picker and native Android Settings Panels with zero invasive permissions.",
+                    text = "1. Pick a widget and adjust its style, size or content.\n\n" +
+                        "2. Tap Save to keep it in My Widgets, or Pin to Home to place it on your phone. Confirm when Android asks.\n\n" +
+                        "3. If no prompt appears, press and hold an empty area on your home screen, choose Widgets and find AnyWidgets.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = ext.mutedInk
                 )

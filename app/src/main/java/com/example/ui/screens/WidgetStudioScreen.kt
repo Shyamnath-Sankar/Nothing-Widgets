@@ -492,7 +492,7 @@ fun WidgetStudioScreen(
                     StudioTab.STYLE -> {
                         // Curated 1-Tap Style Presets
                         item(key = "style_presets") {
-                            StudioSectionCard(title = "1-TAP CURATED STYLES", icon = Icons.Default.AutoAwesome) {
+                            StudioSectionCard(title = "STYLE PRESETS", icon = Icons.Default.AutoAwesome) {
                                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     items(CuratedStudioPresets, key = { it.id }) { preset ->
                                         Column(
@@ -552,7 +552,7 @@ fun WidgetStudioScreen(
 
                         // Visual Surface & Nighting Swatch Selector
                         item(key = "theme_mode") {
-                            StudioSectionCard(title = "SURFACE & NIGHTING MODE") {
+                            StudioSectionCard(title = "THEME") {
                                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     items(WidgetThemeMode.entries) { mode ->
                                         val selected = draft.themeMode == mode
@@ -641,7 +641,7 @@ fun WidgetStudioScreen(
                     StudioTab.FRAME -> {
                         // Grid Footprint Cards with mini aspect diagrams
                         item(key = "grid_footprint") {
-                            StudioSectionCard(title = "HOME SCREEN GRID FOOTPRINT") {
+                            StudioSectionCard(title = "WIDGET SIZE") {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     WidgetGridSize.entries.forEach { size ->
                                         val selected = draft.gridSize == size
@@ -690,7 +690,7 @@ fun WidgetStudioScreen(
 
                         // Quantized Lag-Free Geometry Sliders
                         item(key = "geometry_sliders") {
-                            StudioSectionCard(title = "CORNER GEOMETRY & TRANSPARENCY") {
+                            StudioSectionCard(title = "CORNERS & OPACITY") {
                                 StudioSliderRow(
                                     label = "CORNER RADIUS",
                                     valueText = "${draft.cornerRadiusDp} DP",
@@ -780,9 +780,9 @@ fun WidgetStudioScreen(
 
                         // Widget-Specific Content & Presets Editor
                         item(key = "widget_specific_content") {
-                            StudioSectionCard(title = "INDIVIDUAL WIDGET CONTENT") {
+                            StudioSectionCard(title = "WIDGET DETAILS") {
                                 StudioTextField(
-                                    label = "Preset Name (My Widgets)",
+                                    label = "Name in My Widgets",
                                     value = draft.customName,
                                     onValueChange = { v -> onDraftChange { it.copy(customName = v) } },
                                     tag = "input_preset_name"
@@ -793,7 +793,7 @@ fun WidgetStudioScreen(
                                     WidgetCustomFieldType.PHOTO_AND_QUOTE -> {
                                         Spacer(Modifier.height(12.dp))
                                         Text(
-                                            text = "PHOTO STUDIO (ZERO-PERMISSION ANDROID PHOTO PICKER)",
+                                            text = "PHOTO",
                                             fontFamily = JetBrainsMonoFontFamily,
                                             fontSize = 9.sp,
                                             color = ext.mutedInk
@@ -850,7 +850,7 @@ fun WidgetStudioScreen(
                                                     modifier = Modifier.weight(1f)
                                                 )
                                                 StudioPillOption(
-                                                    label = "CIRCLE APERTURE",
+                                                    label = "CIRCLE",
                                                     selected = isCircle,
                                                     onClick = { onDraftChange { it.copy(bitmaskState = it.bitmaskState or 1) } },
                                                     tag = "photo_shape_circle",
@@ -1209,7 +1209,7 @@ private fun InteractiveBehaviorCard(
         if (isConnectivity) {
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Note: On Android 10+, the OS blocks silent background Wi-Fi/Data/Bluetooth toggling for security, so this widget opens Android's native 1-tap floating toggle overlay right over your Home Screen.",
+                text = "Tap this widget to open Android controls and change the connection.",
                 style = MaterialTheme.typography.bodySmall,
                 color = ext.mutedInk
             )
