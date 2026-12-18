@@ -112,7 +112,7 @@ fun WidgetBuilderScreen(
 ) {
     val ext = LocalDotGridColors.current
     val haptics = LocalHapticFeedback.current
-    var activeTab by remember { mutableStateOf(BuilderTab.ELEMENTS) }
+    var activeTab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(BuilderTab.LAYOUT) }
     var selectedSlotIndex by remember { mutableIntStateOf(0) }
     var showGuides by remember { mutableStateOf(true) }
 
@@ -195,6 +195,9 @@ fun WidgetBuilderScreen(
             }
         }
 
+        val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 560
+        var preview by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(!compact) }
+        if (preview) {
         // Pinned Interactive Live Preview Stage
         BuilderInteractiveStage(
             draft = draft,
@@ -277,51 +280,15 @@ fun WidgetBuilderScreen(
             Spacer(Modifier.height(8.dp))
         }
 
-        // 3-Tab Segmented Navigation
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(ext.cardSurface)
-                .border(1.dp, ext.hairline, RoundedCornerShape(16.dp))
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            BuilderTab.entries.forEach { tab ->
-                val selected = tab == activeTab
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (selected) ext.ink else Color.Transparent)
-                        .clickable {
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            activeTab = tab
-                        }
-                        .padding(vertical = 9.dp)
-                        .testTag("builder_tab_${tab.name.lowercase()}"),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = tab.icon,
-                        contentDescription = tab.label,
-                        tint = if (selected) ext.redAccent else ext.mutedInk,
-                        modifier = Modifier.size(15.dp)
-                    )
-                    Spacer(Modifier.width(5.dp))
-                    Text(
-                        text = tab.label,
-                        fontFamily = JetBrainsMonoFontFamily,
-                        fontSize = 10.sp,
-                        color = if (selected) ext.canvas else ext.mutedInk
-                    )
-                }
-            }
         }
-
-        // Scrollable Specification Panel (Preview remains pinned!)
+        EditorTools(
+            labels = listOf("Layout", "Content", "Style"),
+            selected = activeTab.ordinal,
+            hint = listOf("Choose a layout, then tap a slot to fill it.", "Choose what to show in slot ${safeSlotIdx + 1}.", "Adjust the colors and background.")[activeTab.ordinal],
+            preview = preview,
+            toggle = { preview = !preview }
+        ) { activeTab = BuilderTab.entries[it] }
+        androidx.compose.runtime.key(activeTab, safeSlotIdx) {
         LazyColumn(
             modifier = Modifier
                 .weight(1f)
@@ -826,48 +793,7 @@ fun WidgetBuilderScreen(
             item { Spacer(Modifier.height(12.dp)) }
         }
 
-        // Sticky Bottom Action Bar
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(ext.cardSurface)
-                .border(1.dp, ext.hairline)
-                .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            OutlinedButton(
-                onClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onSave()
-                },
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier
-                    .weight(0.95f)
-                    .height(50.dp)
-                    .testTag("builder_save_btn")
-            ) {
-                Icon(Icons.Default.BookmarkAdd, contentDescription = null, tint = ext.ink, modifier = Modifier.size(17.dp))
-                Spacer(Modifier.width(6.dp))
-                Text("SAVE", fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp, color = ext.ink)
-            }
-
-            Button(
-                onClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onPinToHome()
-                },
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = ext.ink, contentColor = ext.canvas),
-                modifier = Modifier
-                    .weight(1.35f)
-                    .height(50.dp)
-                    .testTag("builder_pin_btn")
-            ) {
-                Icon(Icons.Default.PushPin, contentDescription = null, tint = ext.redAccent, modifier = Modifier.size(17.dp))
-                Spacer(Modifier.width(6.dp))
-                Text("PIN TO HOME", fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp)
-            }
         }
+        EditorActions("builder", onSave, onPinToHome)
     }
 }

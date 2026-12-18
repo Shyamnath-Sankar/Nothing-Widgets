@@ -1,670 +1,179 @@
 package com.example.ui.screens
 
-import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.NightsStay
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.TouchApp
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.HelpOutline
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.R
-import com.example.model.LiveSnapshot
-import com.example.model.WidgetCatalog
-import com.example.model.WidgetCategory
-import com.example.model.WidgetGridSize
-import com.example.model.WidgetInteractiveAction
-import com.example.model.WidgetSpec
-import com.example.model.WidgetThemeMode
-import com.example.ui.theme.AppSurfaceMode
-import com.example.ui.theme.DotMatrixFontFamily
-import com.example.ui.theme.JetBrainsMonoFontFamily
-import com.example.ui.theme.LocalDotGridColors
+import com.example.model.*
+import com.example.ui.theme.*
 import com.example.ui.viewmodel.ExploreUiState
 import com.example.ui.widgets.DotGridWidgetCard
-import java.util.Locale
+
+private val groups = linkedMapOf(
+    WidgetCategory.TIME to "Clocks", WidgetCategory.STUDIO to "Photos & quotes",
+    WidgetCategory.SYSTEM to "Device", WidgetCategory.CONTROLS to "Controls",
+    WidgetCategory.FOCUS to "Focus", WidgetCategory.WELLNESS to "Habits",
+    WidgetCategory.NIGHTING to "Night"
+)
 
 @Composable
 fun ExploreScreen(
     exploreState: ExploreUiState,
     snapshot: LiveSnapshot,
-    pinnedCount: Int,
     currentSurfaceMode: AppSurfaceMode,
     onCycleSurfaceMode: () -> Unit,
-    onOpenCategory: (WidgetCategory?) -> Unit,
+    onCreate: () -> Unit,
     onCloseGallery: () -> Unit,
     onCategorySelected: (WidgetCategory?) -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onHelp: () -> Unit,
-    onSyncWidgetsClick: () -> Unit,
     onWidgetSelected: (WidgetSpec) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    if (exploreState.showingAllGallery) {
-        BackHandler(onBack = onCloseGallery)
-        WidgetGalleryScreen(
-            exploreState = exploreState,
-            snapshot = snapshot,
-            currentSurfaceMode = currentSurfaceMode,
-            onBack = onCloseGallery,
-            onCycleSurfaceMode = onCycleSurfaceMode,
-            onCategorySelected = onCategorySelected,
-            onSearchQueryChange = onSearchQueryChange,
-            onWidgetSelected = onWidgetSelected,
-            modifier = modifier
-        )
-    } else {
-        HomeBentoHubScreen(
-            snapshot = snapshot,
-            onHelp = onHelp,
-            onWidgetSelected = onWidgetSelected,
-            pinnedCount = pinnedCount,
-            currentSurfaceMode = currentSurfaceMode,
-            onCycleSurfaceMode = onCycleSurfaceMode,
-            onOpenCategory = onOpenCategory,
-            onSyncWidgetsClick = onSyncWidgetsClick,
-            modifier = modifier
-        )
-    }
-}
-
-@Composable
-private fun HomeBentoHubScreen(
-    snapshot: LiveSnapshot,
-    onWidgetSelected: (WidgetSpec) -> Unit,
-    pinnedCount: Int,
-    currentSurfaceMode: AppSurfaceMode,
-    onCycleSurfaceMode: () -> Unit,
-    onOpenCategory: (WidgetCategory?) -> Unit,
-    onHelp: () -> Unit,
-    onSyncWidgetsClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val ext = LocalDotGridColors.current
-    val categoryPairs = remember { WidgetCategory.entries.chunked(2) }
-
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .background(ext.canvas)
-            .cosmicDotBackdrop(ext.dotMatrix, ext.isLightMode),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 126.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        item(key = "home_header") {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    Image(
-                        painter = painterResource(id = R.drawable.anywidgets_logo),
-                        contentDescription = stringResource(R.string.app_name),
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .border(1.dp, ext.hairline, RoundedCornerShape(10.dp))
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        text = "EXPLORE",
-                        fontFamily = DotMatrixFontFamily,
-                        fontSize = 24.sp,
-                        letterSpacing = 2.sp,
-                        color = ext.ink
-                    )
-                }
-
-                IconButton(onClick = onHelp, modifier = Modifier.testTag("floating_help_btn")) {
-                    Icon(Icons.Outlined.HelpOutline, "How to add widgets", tint = ext.ink)
-                }
-                val (modeLabel, modeIcon) = when (currentSurfaceMode) {
-                    AppSurfaceMode.LIGHT -> "LIGHT" to Icons.Default.LightMode
-                    AppSurfaceMode.DARK -> "DARK" to Icons.Default.DarkMode
-                    AppSurfaceMode.OLED_NIGHT -> "OLED" to Icons.Default.NightsStay
-                    AppSurfaceMode.SYSTEM -> "AUTO" to Icons.Default.DarkMode
-                }
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(ext.cardSurface)
-                        .border(1.dp, ext.hairline, RoundedCornerShape(50))
-                        .clickable(onClick = onCycleSurfaceMode)
-                        .padding(horizontal = 10.dp, vertical = 16.dp)
-                        .testTag("home_theme_pill"),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(ext.redAccent)
-                    )
-                    Spacer(Modifier.width(7.dp))
-                    Text(
-                        text = modeLabel,
-                        fontFamily = DotMatrixFontFamily,
-                        fontSize = 12.sp,
-                        letterSpacing = 1.sp,
-                        color = ext.redAccent
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Icon(
-                        imageVector = modeIcon,
-                        contentDescription = "Switch theme",
-                        tint = ext.redAccent,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-            }
-        }
-
-        item(key = "start") {
-            Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))
-                    .background(ext.cardSurface).padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text("Choose a widget", style = MaterialTheme.typography.headlineSmall, color = ext.ink)
-                Text("Tap a preview to customize it, then choose Pin to Home.",
-                    style = MaterialTheme.typography.bodyLarge, color = ext.mutedInk)
-                Row(
-                    Modifier.fillMaxWidth().clip(CircleShape).background(ext.ink)
-                        .clickable { onOpenCategory(null) }.testTag("hero_explore_all_btn")
-                        .padding(horizontal = 18.dp, vertical = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Icon(Icons.Default.Search, null, tint = ext.canvas)
-                    Text("Browse all ${WidgetCatalog.allWidgets.size} widgets", color = ext.canvas,
-                        style = MaterialTheme.typography.titleMedium)
-                }
-            }
-        }
-        item(key = "picks") {
-            Text("QUICK PICKS", fontFamily = DotMatrixFontFamily, fontSize = 20.sp, color = ext.ink)
-            Spacer(Modifier.height(12.dp))
-            val picks = remember {
-                WidgetCatalog.allWidgets.filter { it.defaultSize == WidgetGridSize.SMALL_2X2 }
-                    .distinctBy { it.category }.take(6)
-            }
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(picks, key = { it.typeId }) { spec ->
-                    val config = remember(spec.typeId, currentSurfaceMode, snapshot.settings.use24Hour) {
-                        WidgetCatalog.createDefaultConfig(spec, currentSurfaceMode.previewMode(), snapshot.settings.use24Hour)
-                    }
-                    Column(Modifier.width(154.dp)) {
-                        DotGridWidgetCard(config = config, snapshot = snapshot, overrideTheme = config.themeMode,
-                            compactPreview = true, onClick = { onWidgetSelected(spec) }, modifier = Modifier.fillMaxWidth())
-                        Text(spec.name, color = ext.ink, style = MaterialTheme.typography.titleSmall,
-                            modifier = Modifier.fillMaxWidth().clickable { onWidgetSelected(spec) }.padding(vertical = 10.dp))
-                    }
-                }
-            }
-        }
-        item(key = "categories") {
-            Text("CATEGORIES", fontFamily = DotMatrixFontFamily, fontSize = 20.sp, color = ext.ink)
-        }
-        items(categoryPairs, key = { pair -> pair.joinToString("_") { it.name } }) { pair ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                pair.forEach { cat ->
-                    val count = remember(cat) { WidgetCatalog.allWidgets.count { it.category == cat } }
-                    CategoryHubCard(
-                        category = cat,
-                        count = count,
-                        showNewTag = false,
-                        onClick = { onOpenCategory(cat) },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                if (pair.size == 1) {
-                    Spacer(modifier = Modifier.weight(1f))
-                }
-            }
-        }
-        item(key = "refresh") {
-            androidx.compose.material3.OutlinedButton(onClick = onSyncWidgetsClick,
-                modifier = Modifier.fillMaxWidth().testTag("eco_sync_banner")) {
-                Text(if (pinnedCount > 0) "Refresh pinned widgets ($pinnedCount)" else "Refresh widgets")
-            }
-        }
-    }
-}
-
-/**
- * Aspect-ratio-true Widget Gallery (4×2 wide widgets display full-width 2:1,
- * 2×2 widgets pair cleanly in 2-column 1:1 squares, 4×4 widgets display full-width 1:1)
- * rendered off-main-thread by the unified HomeScreenBitmapRenderer -> zero lag & 100% Home Screen parity!
- */
-@Composable
-private fun WidgetGalleryScreen(
-    exploreState: ExploreUiState,
-    snapshot: LiveSnapshot,
-    currentSurfaceMode: AppSurfaceMode,
-    onBack: () -> Unit,
-    onCycleSurfaceMode: () -> Unit,
-    onCategorySelected: (WidgetCategory?) -> Unit,
-    onSearchQueryChange: (String) -> Unit,
-    onWidgetSelected: (WidgetSpec) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val ext = LocalDotGridColors.current
-    var selectedSizeFilter by remember { mutableStateOf<WidgetGridSize?>(null) }
-    val previewTheme = currentSurfaceMode.previewMode()
-
-    val filteredWidgets = remember(exploreState.selectedCategory, exploreState.searchQuery, selectedSizeFilter) {
-        val q = exploreState.searchQuery.trim().lowercase(Locale.US)
-        WidgetCatalog.allWidgets.filter { spec ->
-            val catMatch = exploreState.selectedCategory == null || spec.category == exploreState.selectedCategory
-            val sizeMatch = selectedSizeFilter == null || spec.defaultSize == selectedSizeFilter
-            val textMatch = q.isEmpty() ||
-                spec.name.lowercase(Locale.US).contains(q) ||
-                spec.subtitle.lowercase(Locale.US).contains(q) ||
-                spec.category.displayName.lowercase(Locale.US).contains(q) ||
-                spec.badgeTag.lowercase(Locale.US).contains(q)
-            catMatch && sizeMatch && textMatch
-        }
-    }
-
-    // Group widgets by shape so 4×2 wide cards NEVER get squashed into 1:1 squares!
-    val layoutRows = remember(filteredWidgets) {
-        val rows = mutableListOf<List<WidgetSpec>>()
-        var pendingSquare: WidgetSpec? = null
-        for (spec in filteredWidgets) {
-            if (spec.defaultSize == WidgetGridSize.SMALL_2X2) {
-                if (pendingSquare == null) {
-                    pendingSquare = spec
-                } else {
-                    rows.add(listOf(pendingSquare, spec))
-                    pendingSquare = null
-                }
-            } else {
-                if (pendingSquare != null) {
-                    rows.add(listOf(pendingSquare))
-                    pendingSquare = null
-                }
-                rows.add(listOf(spec))
-            }
-        }
-        if (pendingSquare != null) rows.add(listOf(pendingSquare))
-        rows
-    }
-
-    val titleText = exploreState.selectedCategory?.displayName?.uppercase(Locale.US) ?: "ALL ${WidgetCatalog.allWidgets.size} WIDGETS"
-
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .background(ext.canvas)
-            .cosmicDotBackdrop(ext.dotMatrix, ext.isLightMode),
-        contentPadding = PaddingValues(top = 10.dp, bottom = 126.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        item(key = "gallery_header") {
-            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                        IconButton(onClick = onBack, modifier = Modifier.testTag("gallery_back_btn")) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.cd_back),
-                                tint = ext.ink
-                            )
-                        }
-                        Column {
-                            Text(
-                                text = titleText,
-                                fontFamily = DotMatrixFontFamily,
-                                fontSize = 22.sp,
-                                color = ext.ink,
-                                maxLines = 1
-                            )
-                            Text(
-                                text = "${filteredWidgets.size} WIDGETS · TAP TO EDIT",
-                                fontFamily = JetBrainsMonoFontFamily,
-                                fontSize = 9.sp,
-                                color = ext.mutedInk
-                            )
-                        }
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(ext.cardSurface)
-                            .border(1.dp, ext.hairline, RoundedCornerShape(50))
-                            .clickable(onClick = onCycleSurfaceMode)
-                            .padding(horizontal = 12.dp, vertical = 16.dp)
-                            .testTag("gallery_theme_toggle")
-                    ) {
-                        Text(
-                            text = previewTheme.label.uppercase(Locale.US),
-                            fontFamily = JetBrainsMonoFontFamily,
-                            fontSize = 9.sp,
-                            color = ext.redAccent
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(10.dp))
-
-                OutlinedTextField(
-                    value = exploreState.searchQuery,
-                    onValueChange = onSearchQueryChange,
-                    singleLine = true,
-                    placeholder = {
-                        Text(
-                            text = "Search widgets",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = ext.mutedInk
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = stringResource(R.string.cd_search),
-                            tint = ext.mutedInk
-                        )
-                    },
-                    trailingIcon = {
-                        AnimatedVisibility(
-                            visible = exploreState.searchQuery.isNotEmpty(),
-                            enter = fadeIn(),
-                            exit = fadeOut()
-                        ) {
-                            IconButton(
-                                onClick = { onSearchQueryChange("") },
-                                modifier = Modifier.testTag("clear_search_btn")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = stringResource(R.string.cd_clear_search),
-                                    tint = ext.ink
-                                )
-                            }
-                        }
-                    },
-                    shape = RoundedCornerShape(20.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = ext.ink,
-                        unfocusedBorderColor = ext.hairline,
-                        focusedContainerColor = ext.cardSurface,
-                        unfocusedContainerColor = ext.cardSurface,
-                        focusedTextColor = ext.ink,
-                        unfocusedTextColor = ext.ink,
-                        cursorColor = ext.redAccent
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("explore_search_input")
-                )
-            }
-        }
-
-        // Category filter pills + shape size filter pills
-        item(key = "gallery_cats") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    item(key = "cat_all") {
-                        CategoryFilterChip(
-                            label = "ALL ${WidgetCatalog.allWidgets.size}",
-                            selected = exploreState.selectedCategory == null,
-                            onClick = { onCategorySelected(null) },
-                            tag = "cat_all"
-                        )
-                    }
-                    items(WidgetCategory.entries, key = { it.name }) { cat ->
-                        CategoryFilterChip(
-                            label = cat.displayName.uppercase(Locale.US),
-                            selected = exploreState.selectedCategory == cat,
-                            onClick = { onCategorySelected(cat) },
-                            tag = "cat_${cat.name.lowercase()}"
-                        )
-                    }
-                }
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    item(key = "size_all") {
-                        CategoryFilterChip(
-                            label = "ALL SIZES",
-                            selected = selectedSizeFilter == null,
-                            onClick = { selectedSizeFilter = null },
-                            tag = "size_all"
-                        )
-                    }
-                    items(WidgetGridSize.entries, key = { it.name }) { gridSize ->
-                        CategoryFilterChip(
-                            label = gridSize.label,
-                            selected = selectedSizeFilter == gridSize,
-                            onClick = { selectedSizeFilter = if (selectedSizeFilter == gridSize) null else gridSize },
-                            tag = "size_${gridSize.name.lowercase()}"
-                        )
-                    }
-                }
-            }
-        }
-
-        if (layoutRows.isEmpty()) {
-            item(key = "empty_gallery") {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 48.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text("NO MATCHING WIDGETS", fontFamily = DotMatrixFontFamily, fontSize = 20.sp, color = ext.ink)
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = "Try another name or clear the category and size filters.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = ext.mutedInk
-                    )
-                    androidx.compose.material3.TextButton(onClick = {
-                        selectedSizeFilter = null
-                        onCategorySelected(null)
-                        onSearchQueryChange("")
-                    }) { Text("Show all widgets") }
-                }
-            }
-        } else {
-            items(layoutRows, key = { row -> row.joinToString("_") { it.typeId } }) { rowSpecs ->
-                if (rowSpecs.size == 1 && rowSpecs.first().defaultSize != WidgetGridSize.SMALL_2X2) {
-                    val spec = rowSpecs.first()
-                    val cfg = remember(spec.typeId, previewTheme, snapshot.settings.use24Hour) {
-                        WidgetCatalog.createDefaultConfig(spec, previewTheme, snapshot.settings.use24Hour)
-                    }
-                    val cardTheme = if (spec.category == WidgetCategory.NIGHTING && currentSurfaceMode == AppSurfaceMode.OLED_NIGHT) {
-                        WidgetThemeMode.OLED_NIGHT
-                    } else previewTheme
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        DotGridWidgetCard(
-                            config = cfg,
-                            snapshot = snapshot,
-                            overrideTheme = cardTheme,
-                            compactPreview = true,
-                            onClick = { onWidgetSelected(spec) },
-                            modifier = Modifier
-                                .fillMaxWidth(if (spec.defaultSize == WidgetGridSize.LARGE_4X4) 0.86f else 1f)
-                                .testTag("widget_card_${spec.typeId}")
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        WidgetSpecCaptionRow(spec = spec, modifier = Modifier.fillMaxWidth().clickable { onWidgetSelected(spec) }.padding(horizontal = 4.dp))
-                    }
-                } else {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        rowSpecs.forEach { spec ->
-                            val cfg = remember(spec.typeId, previewTheme, snapshot.settings.use24Hour) {
-                                WidgetCatalog.createDefaultConfig(spec, previewTheme, snapshot.settings.use24Hour)
-                            }
-                            val cardTheme = if (spec.category == WidgetCategory.NIGHTING && currentSurfaceMode == AppSurfaceMode.OLED_NIGHT) {
-                                WidgetThemeMode.OLED_NIGHT
-                            } else previewTheme
-                            Column(modifier = Modifier.weight(1f)) {
-                                DotGridWidgetCard(
-                                    config = cfg,
-                                    snapshot = snapshot,
-                                    overrideTheme = cardTheme,
-                                    compactPreview = true,
-                                    onClick = { onWidgetSelected(spec) },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .testTag("widget_card_${spec.typeId}")
-                                )
-                                Spacer(Modifier.height(6.dp))
-                                WidgetSpecCaptionRow(spec = spec, modifier = Modifier.fillMaxWidth().clickable { onWidgetSelected(spec) }.padding(horizontal = 4.dp))
-                            }
-                        }
-                        if (rowSpecs.size == 1) {
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun WidgetSpecCaptionRow(spec: WidgetSpec, modifier: Modifier = Modifier) {
-    val ext = LocalDotGridColors.current
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = spec.name,
-            style = MaterialTheme.typography.bodySmall,
-            color = ext.ink,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-        if (spec.interactiveAction != WidgetInteractiveAction.NONE) {
-            Icon(
-                imageVector = Icons.Default.TouchApp,
-                contentDescription = "Interactive widget",
-                tint = ext.redAccent,
-                modifier = Modifier.size(12.dp).padding(end = 2.dp)
-            )
-        }
-        Text(
-            text = "${spec.defaultSize.label} · #${String.format(Locale.US, "%03d", spec.number)}",
-            fontFamily = JetBrainsMonoFontFamily,
-            fontSize = 9.sp,
-            color = ext.mutedInk
-        )
-    }
-}
-
-@Composable
-private fun CategoryFilterChip(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    tag: String
-) {
-    val ext = LocalDotGridColors.current
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(if (selected) ext.ink else ext.cardSurface)
-            .border(1.dp, if (selected) ext.ink else ext.hairline, RoundedCornerShape(50))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 16.dp)
-            .testTag(tag),
-        contentAlignment = Alignment.Center
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (selected) {
-                Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(ext.redAccent))
-                Spacer(Modifier.width(6.dp))
-            }
-            Text(
-                text = label,
-                fontFamily = JetBrainsMonoFontFamily,
-                fontSize = 10.sp,
-                letterSpacing = 0.7.sp,
-                color = if (selected) ext.canvas else ext.ink
-            )
-        }
-    }
-}
-
-private fun AppSurfaceMode.previewMode() = when (this) {
-        AppSurfaceMode.LIGHT -> WidgetThemeMode.LIGHT
-        AppSurfaceMode.DARK -> WidgetThemeMode.DARK
-        AppSurfaceMode.OLED_NIGHT -> WidgetThemeMode.OLED_NIGHT
+    val c = LocalDotGridColors.current
+    val category = exploreState.selectedCategory
+    val query = exploreState.searchQuery
+    var size by rememberSaveable { mutableStateOf<WidgetGridSize?>(null) }
+    var sizesOpen by remember { mutableStateOf(false) }
+    val filtered = category != null || query.isNotEmpty() || size != null
+    val reset = { size = null; onCloseGallery() }
+    BackHandler(enabled = filtered, onBack = reset)
+    val theme = when (currentSurfaceMode) {
         AppSurfaceMode.SYSTEM -> WidgetThemeMode.SYSTEM
+        AppSurfaceMode.DARK -> WidgetThemeMode.DARK
+        AppSurfaceMode.LIGHT -> WidgetThemeMode.LIGHT
+        AppSurfaceMode.OLED_NIGHT -> WidgetThemeMode.OLED_NIGHT
     }
+    // Rotate categories so the first viewport includes several kinds of widget.
+    val catalog = remember {
+        val sections = groups.keys.map { group -> WidgetCatalog.allWidgets.filter { it.category == group } }
+        (0 until sections.maxOf { it.size }).flatMap { index -> sections.mapNotNull { it.getOrNull(index) } }
+    }
+    val previews = remember(category, query, size) {
+        val terms = query.trim().split(Regex("\\s+"))
+        val matches = catalog.filter { spec ->
+            val keywords = "${spec.name} ${spec.subtitle} ${spec.badgeTag} ${spec.category.displayName} ${groups[spec.category]}"
+            (category == null || spec.category == category) && (size == null || spec.defaultSize == size) &&
+                terms.all { keywords.contains(it, ignoreCase = true) }
+        }
+        // Pair small widgets so wide previews never leave half-empty rows on phones.
+        val small = matches.filter { it.defaultSize == WidgetGridSize.SMALL_2X2 }.chunked(2)
+        val full = matches.filter { it.defaultSize != WidgetGridSize.SMALL_2X2 }
+        buildList<WidgetSpec> {
+            repeat(maxOf(small.size, full.size)) { i ->
+                full.getOrNull(i)?.let { add(it) }
+                small.getOrNull(i)?.let { addAll(it) }
+            }
+        }
+    }
+    val grid = rememberLazyGridState()
+    LaunchedEffect(query, category, size) {
+        if (grid.firstVisibleItemIndex > 0) grid.scrollToItem(0)
+    }
+    Column(modifier.fillMaxSize().background(c.canvas)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            MatrixHeading("Widgets", Modifier.weight(1f))
+            IconButton(onClick = onCycleSurfaceMode) {
+                Icon(Icons.Default.Contrast, "Change theme, currently ${theme.label}", tint = c.ink)
+            }
+            IconButton(onClick = onHelp) { Icon(Icons.Outlined.HelpOutline, "Placement guide", tint = c.ink) }
+        }
+        Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextField(value = query, onValueChange = onSearchQueryChange, singleLine = true,
+                modifier = Modifier.weight(1f).testTag("gallery_search"),
+                placeholder = { Text("Search widgets", maxLines = 1) },
+                leadingIcon = { Icon(Icons.Default.Search, null) },
+                trailingIcon = if (query.isEmpty()) null else ({
+                    IconButton(onClick = { onSearchQueryChange("") }) { Icon(Icons.Default.Close, "Clear search") }
+                }),
+                shape = CircleShape, colors = TextFieldDefaults.colors(
+                    focusedContainerColor = c.cardSurface, unfocusedContainerColor = c.cardSurface,
+                    focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                    unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent))
+            Box {
+                FilledIconButton(onClick = { sizesOpen = true }, modifier = Modifier.size(54.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = if (size == null) c.ink else SignalRed)) {
+                    Icon(Icons.Default.Tune, "Filter by size", tint = if (size == null) c.canvas else androidx.compose.ui.graphics.Color.White)
+                }
+                DropdownMenu(expanded = sizesOpen, onDismissRequest = { sizesOpen = false }) {
+                    (listOf<WidgetGridSize?>(null) + WidgetGridSize.entries).forEach { option ->
+                        DropdownMenuItem(text = { Text(option?.label ?: "All sizes") },
+                            trailingIcon = { if (size == option) Icon(Icons.Default.Check, null) },
+                            onClick = { size = option; sizesOpen = false })
+                    }
+                }
+            }
+        }
+        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(listOf<WidgetCategory?>(null) + groups.keys) { group ->
+                Choice(group?.let { groups.getValue(it) } ?: "All", category == group) { onCategorySelected(group) }
+            }
+        }
+        LazyVerticalGrid(columns = GridCells.Adaptive(144.dp), state = grid,
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                if (filtered) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("${previews.size} results" + (size?.let { " · ${it.label}" } ?: ""),
+                            Modifier.weight(1f), color = c.ink)
+                        TextButton(onClick = reset) { Text("Clear filters", color = c.ink) }
+                    }
+                } else {
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(c.ink)
+                        .cosmicDotBackdrop(c.canvas.copy(alpha = 0.26f), !c.isLightMode)
+                        .clickable(onClick = onCreate).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Build your own", color = c.canvas, style = MaterialTheme.typography.titleLarge)
+                            Text("Combine widgets in one layout", color = c.canvas, style = MaterialTheme.typography.bodyMedium)
+                        }
+                        Box(Modifier.size(50.dp).background(SignalRed, CircleShape), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.Add, null, tint = androidx.compose.ui.graphics.Color.White)
+                        }
+                    }
+                }
+            }
+            if (previews.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
+                Text("No matches. Try a different name or clear the filters.", color = c.mutedInk)
+            }
+            items(previews, key = { it.typeId }, span = {
+                GridItemSpan(if (it.defaultSize == WidgetGridSize.SMALL_2X2) 1 else minOf(2, maxLineSpan))
+            }) { spec ->
+                val config = remember(spec.typeId, theme, snapshot.settings.use24Hour) {
+                    WidgetCatalog.createDefaultConfig(spec, theme, snapshot.settings.use24Hour)
+                }
+                Column(Modifier.clip(RoundedCornerShape(22.dp)).background(c.cardSurface)
+                    .clickable { onWidgetSelected(spec) }.testTag("widget_card_${spec.typeId}").padding(8.dp)) {
+                    DotGridWidgetCard(config, snapshot, Modifier.fillMaxWidth(), overrideTheme = theme)
+                    Column(Modifier.padding(horizontal = 6.dp, vertical = 8.dp)) {
+                        Text(spec.name, style = MaterialTheme.typography.titleMedium, maxLines = 2,
+                            overflow = TextOverflow.Ellipsis, color = c.ink)
+                        Text("${spec.defaultSize.label}  /  Customize", fontFamily = JetBrainsMonoFontFamily,
+                            fontSize = 11.sp, color = c.mutedInk)
+                    }
+                }
+            }
+        }
+    }
+}

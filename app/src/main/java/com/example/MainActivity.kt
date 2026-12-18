@@ -211,7 +211,6 @@ private fun AnyWidgetsAppShell(viewModel: DotGridViewModel) {
 
     val showChromeNav = currentRoute != Routes.STUDIO && currentRoute != Routes.BUILDER
     val ext = LocalDotGridColors.current
-    val pinnedCount = remember(savedWidgets) { savedWidgets.count { it.appWidgetId > 0 } }
 
     fun navigateTopLevel(route: String) {
         if (route == Routes.EXPLORE && currentRoute == Routes.EXPLORE && exploreState.showingAllGallery) {
@@ -231,10 +230,30 @@ private fun AnyWidgetsAppShell(viewModel: DotGridViewModel) {
         Scaffold(
             containerColor = ext.canvas,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            bottomBar = {
+                if (showChromeNav && !useNavRail) {
+                    androidx.compose.material3.NavigationBar(containerColor = ext.cardSurface) {
+                        navItems.forEach { item ->
+                            val selected = item.route == currentRoute
+                            androidx.compose.material3.NavigationBarItem(
+                                modifier = Modifier.testTag(item.testTag),
+                                selected = selected,
+                                onClick = { navigateTopLevel(item.route) },
+                                icon = { Icon(if (selected) item.selectedIcon else item.unselectedIcon, null) },
+                                label = { Text(stringResource(item.labelRes)) },
+                                colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
+                                    indicatorColor = ext.ink, selectedIconColor = ext.canvas,
+                                    selectedTextColor = ext.ink, unselectedTextColor = ext.mutedInk,
+                                    unselectedIconColor = ext.mutedInk)
+                            )
+                        }
+                    }
+                }
+            },
             snackbarHost = {
                 SnackbarHost(
                     hostState = snackbarHostState,
-                    modifier = Modifier.padding(bottom = if (showChromeNav && !useNavRail) 88.dp else 12.dp)
+                    modifier = Modifier.padding(bottom = 12.dp)
                 ) { data ->
                     Snackbar(
                         snackbarData = data,
@@ -295,15 +314,16 @@ private fun AnyWidgetsAppShell(viewModel: DotGridViewModel) {
                             ExploreScreen(
                                 exploreState = exploreState,
                                 snapshot = snapshot,
-                                pinnedCount = pinnedCount,
+                                onCreate = {
+                                    viewModel.openBuilderForNewWidget()
+                                    navController.navigate(Routes.BUILDER)
+                                },
                                 currentSurfaceMode = settings.appSurfaceMode,
                                 onCycleSurfaceMode = viewModel::cycleAppSurfaceMode,
-                                onOpenCategory = viewModel::openCategoryGallery,
                                 onCloseGallery = viewModel::closeCategoryGallery,
                                 onCategorySelected = viewModel::selectCategory,
                                 onSearchQueryChange = viewModel::updateSearchQuery,
                                 onHelp = { showHelpSheet = true },
-                                onSyncWidgetsClick = viewModel::refreshAllHomeWidgetsNow,
                                 onWidgetSelected = { spec ->
                                     viewModel.openStudioForCatalogWidget(spec.typeId)
                                     navController.navigate(Routes.STUDIO)
@@ -391,59 +411,6 @@ private fun AnyWidgetsAppShell(viewModel: DotGridViewModel) {
                     }
                 }
 
-                // Floating Pill Dock + Compact HELP Chip (matching reference screenshots!)
-                if (showChromeNav && !useNavRail) {
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .navigationBarsPadding()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        horizontalAlignment = Alignment.End
-                    ) {
-                        // Translucent Floating Pill Navigation Dock
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .shadow(12.dp, RoundedCornerShape(50))
-                                .clip(RoundedCornerShape(50))
-                                .background(ext.cardSurface.copy(alpha = 0.94f))
-                                .border(1.dp, ext.hairline, RoundedCornerShape(50))
-                                .padding(5.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            navItems.forEach { item ->
-                                val selected = currentRoute == item.route
-                                Column(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clip(RoundedCornerShape(50))
-                                        .background(if (selected) ext.pillSurface else androidx.compose.ui.graphics.Color.Transparent)
-                                        .clickable { navigateTopLevel(item.route) }
-                                        .padding(vertical = 8.dp)
-                                        .testTag(item.testTag),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center
-                                ) {
-                                    Icon(
-                                        imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
-                                        contentDescription = stringResource(item.labelRes),
-                                        tint = if (selected) ext.redAccent else ext.ink,
-                                        modifier = Modifier.size(21.dp)
-                                    )
-                                    Spacer(Modifier.height(2.dp))
-                                    Text(
-                                        text = stringResource(item.labelRes),
-                                        fontFamily = JetBrainsMonoFontFamily,
-                                        fontSize = 10.sp,
-                                        color = if (selected) ext.redAccent else ext.mutedInk
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
             }
         }
     }

@@ -34,6 +34,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.material3.AlertDialog
@@ -103,365 +107,93 @@ fun MyWidgetsScreen(
         )
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(ext.canvas)
-            .cosmicDotBackdrop(ext.dotMatrix, ext.isLightMode)
-    ) {
-        // Header with quick + CREATE pill
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "MY WIDGETS",
-                        fontFamily = DotMatrixFontFamily,
-                        fontSize = 24.sp,
-                        color = ext.ink
-                    )
-                    Spacer(Modifier.width(7.dp))
-                    Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(ext.redAccent))
+    val filter = rememberSaveable { mutableStateOf(0) }
+    val visible = savedWidgets.filter {
+        when (filter.value) {
+            1 -> it.appWidgetId > 0
+            2 -> it.appWidgetId <= 0
+            else -> true
+        }
+    }
+    LazyColumn(modifier.fillMaxSize().background(ext.canvas),
+        contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            MatrixHeading("My widgets")
+            Spacer(Modifier.height(16.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = onBrowseCatalog, modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = ext.ink, contentColor = ext.canvas)) {
+                    Text("Browse widgets")
                 }
-                Text(
-                    text = "${savedWidgets.size} SAVED · ${savedWidgets.count { it.appWidgetId > 0 }} PINNED TO HOME",
-                    fontFamily = JetBrainsMonoFontFamily,
-                    fontSize = 10.sp,
-                    color = ext.mutedInk
-                )
-            }
-
-            Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(ext.ink)
-                    .clickable(onClick = onCreateCustomWidget)
-                    .padding(horizontal = 14.dp, vertical = 14.dp)
-                    .testTag("header_create_widget_btn"),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Make your own widget",
-                    tint = ext.redAccent,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(Modifier.width(5.dp))
-                Text(
-                    text = "CREATE",
-                    fontFamily = JetBrainsMonoFontFamily,
-                    fontSize = 10.sp,
-                    color = ext.canvas
-                )
+                Button(onClick = onCreateCustomWidget, modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = SignalRed, contentColor = androidx.compose.ui.graphics.Color.White)) {
+                    Text("+ Create")
+                }
             }
         }
-
         if (savedWidgets.isEmpty()) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 128.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                item {
-                    MakeYourOwnWidgetCard(
-                        onClick = onCreateCustomWidget,
-                        isHero = true
-                    )
-                }
-
-                item {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(24.dp))
-                            .background(ext.cardSurface)
-                            .border(1.dp, ext.hairline, RoundedCornerShape(24.dp))
-                            .padding(20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = "NO SAVED WIDGETS YET",
-                            fontFamily = DotMatrixFontFamily,
-                            fontSize = 18.sp,
-                            color = ext.ink
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = "Choose a template and tap Save to keep it here. You can edit it or pin it to your home screen later.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = ext.mutedInk
-                        )
-                        Spacer(Modifier.height(16.dp))
-                        OutlinedButton(
-                            onClick = onBrowseCatalog,
-                            shape = RoundedCornerShape(16.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp)
-                                .testTag("empty_browse_btn")
-                        ) {
-                            Text(
-                                text = "BROWSE ${WidgetCatalog.allWidgets.size} TEMPLATES",
-                                fontFamily = JetBrainsMonoFontFamily,
-                                fontSize = 11.sp,
-                                color = ext.ink
-                            )
-                        }
-                    }
+            item {
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(ext.cardSurface)
+                    .cosmicDotBackdrop(ext.dotMatrix, ext.isLightMode).padding(26.dp)) {
+                    Text("Save your first design", color = ext.ink, style = MaterialTheme.typography.headlineSmall)
+                    Spacer(Modifier.height(12.dp))
+                    Text("Browse widgets, choose a design and tap Save. You can edit it here before adding it to your home screen.",
+                        color = ext.mutedInk, style = MaterialTheme.typography.bodyLarge)
                 }
             }
         } else {
-            LazyColumn(
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 126.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                item(key = "make_own_banner") {
-                    MakeYourOwnWidgetCard(
-                        onClick = onCreateCustomWidget,
-                        isHero = false
-                    )
-                }
-
-                item(key = "saved_list_bar") {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "SAVED DESIGNS (${savedWidgets.size})",
-                            fontFamily = JetBrainsMonoFontFamily,
-                            fontSize = 10.sp,
-                            color = ext.mutedInk
-                        )
-                        Text(
-                            text = "CLEAR ALL",
-                            fontFamily = JetBrainsMonoFontFamily,
-                            fontSize = 10.sp,
-                            color = ext.redAccent,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(50))
-                                .clickable { clearAll.value = true }
-                                .padding(horizontal = 10.dp, vertical = 6.dp)
-                                .testTag("clear_all_saved_widgets_btn")
-                        )
+            item {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("All (${savedWidgets.size})", "On home", "Saved only").forEachIndexed { i, label ->
+                        item { Choice(label, filter.value == i) { filter.value = i } }
                     }
                 }
-
-                items(savedWidgets, key = { it.id }) { config ->
-                    val isCustom = config.widgetTypeId == CUSTOM_BUILDER_TYPE_ID
-                    val isPinned = config.appWidgetId > 0
-                    val isInteractive = WidgetCatalog.resolveInteractiveAction(config) != WidgetInteractiveAction.NONE
-
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(24.dp))
-                            .background(ext.cardSurface)
-                            .border(1.dp, ext.hairline, RoundedCornerShape(24.dp))
-                            .padding(14.dp)
-                            .testTag("saved_widget_${config.id}")
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        text = config.customName,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = ext.ink,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f, fill = false)
-                                    )
-                                    if (isCustom) {
-                                        Spacer(Modifier.width(7.dp))
-                                        Box(
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(50))
-                                                .background(ext.pillSurface)
-                                                .border(1.dp, ext.hairline, RoundedCornerShape(50))
-                                                .padding(horizontal = 7.dp, vertical = 2.dp)
-                                        ) {
-                                            Text("CUSTOM", fontFamily = JetBrainsMonoFontFamily, fontSize = 8.sp, color = ext.ink)
-                                        }
-                                    }
-                                }
-                                Text(
-                                    text = "${config.themeMode.label.uppercase(Locale.US)} · ${config.gridSize.label}" +
-                                        if (isInteractive) " · TAP WIDGET TO INTERACT" else "",
-                                    fontFamily = JetBrainsMonoFontFamily,
-                                    fontSize = 9.sp,
-                                    color = ext.mutedInk
-                                )
-                            }
-                            if (isPinned) {
-                                Row(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(50))
-                                        .background(ext.redAccent.copy(alpha = 0.14f))
-                                        .clickable { onUnpin(config) }
-                                        .padding(horizontal = 10.dp, vertical = 6.dp)
-                                        .testTag("unpin_saved_${config.id}"),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(ext.redAccent))
-                                    Spacer(Modifier.width(5.dp))
-                                    Text("PINNED · UNPIN", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = ext.redAccent)
-                                }
-                            }
+            }
+            if (visible.isEmpty()) item {
+                Text(if (filter.value == 1) "No pinned widgets yet." else "All your widgets are on your home screen.", color = ext.mutedInk)
+            }
+            items(visible, key = { it.id }) { config ->
+                val menu = remember { mutableStateOf(false) }
+                val pinned = config.appWidgetId > 0
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(ext.cardSurface)
+                    .padding(12.dp).testTag("saved_widget_${config.id}")) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.width(92.dp)) {
+                            DotGridWidgetCard(config, snapshot, Modifier.fillMaxWidth(), onClick = { onEdit(config) })
                         }
-
-                        Spacer(Modifier.height(12.dp))
-
-                        Box(
-                            modifier = Modifier.fillMaxWidth(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            val wFrac = when (config.gridSize) {
-                                WidgetGridSize.SMALL_2X2 -> 0.54f
-                                WidgetGridSize.WIDE_4X2 -> 1f
-                                WidgetGridSize.LARGE_4X4 -> 0.80f
-                            }
-                            DotGridWidgetCard(
-                                config = config,
-                                snapshot = snapshot,
-                                compactPreview = false,
-                                onClick = {
-                                    if (isInteractive) onInteract(config) else onEdit(config)
-                                },
-                                modifier = Modifier.fillMaxWidth(wFrac)
-                            )
+                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                            Text(config.customName, color = ext.ink, style = MaterialTheme.typography.titleMedium)
+                            Text(config.gridSize.label + if (pinned) " · On home" else " · Saved",
+                                color = ext.mutedInk, style = MaterialTheme.typography.bodySmall)
                         }
-
-                        Spacer(Modifier.height(10.dp))
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Row(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(50))
-                                        .background(ext.pillSurface)
-                                        .clickable { onEdit(config) }
-                                        .padding(horizontal = 12.dp, vertical = 8.dp)
-                                        .testTag("edit_saved_${config.id}"),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(Icons.Default.Tune, contentDescription = stringResource(R.string.cd_edit_widget), tint = ext.ink, modifier = Modifier.size(15.dp))
-                                    Spacer(Modifier.width(5.dp))
-                                    Text(if (isCustom) "EDIT BUILD" else "CUSTOMIZE", fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp, color = ext.ink)
-                                }
-                                Row(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(50))
-                                        .background(ext.ink)
-                                        .clickable { onPin(config) }
-                                        .padding(horizontal = 12.dp, vertical = 8.dp)
-                                        .testTag("pin_saved_${config.id}"),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(Icons.Default.PushPin, contentDescription = stringResource(R.string.cd_pin_widget), tint = ext.redAccent, modifier = Modifier.size(15.dp))
-                                    Spacer(Modifier.width(5.dp))
-                                    Text("PIN", fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp, color = ext.canvas)
-                                }
+                        Box {
+                            IconButton(onClick = { menu.value = true }) {
+                                Icon(Icons.Default.MoreVert, "More options for ${config.customName}", tint = ext.ink)
                             }
-                            Row {
-                                IconButton(onClick = { onDuplicate(config) }, modifier = Modifier.testTag("dup_saved_${config.id}")) {
-                                    Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.cd_duplicate_widget), tint = ext.mutedInk, modifier = Modifier.size(18.dp))
+                            DropdownMenu(expanded = menu.value, onDismissRequest = { menu.value = false }) {
+                                if (WidgetCatalog.resolveInteractiveAction(config) != WidgetInteractiveAction.NONE) {
+                                    DropdownMenuItem(text = { Text("Test action") }, onClick = { menu.value = false; onInteract(config) })
                                 }
-                                IconButton(onClick = { pendingDelete.value = config }, modifier = Modifier.testTag("del_saved_${config.id}")) {
-                                    Icon(Icons.Default.DeleteOutline, contentDescription = stringResource(R.string.cd_delete_widget), tint = ext.redAccent, modifier = Modifier.size(18.dp))
-                                }
+                                DropdownMenuItem(text = { Text("Duplicate") }, onClick = { menu.value = false; onDuplicate(config) })
+                                if (pinned) DropdownMenuItem(text = { Text("Unpin") }, onClick = { menu.value = false; onUnpin(config) })
+                                DropdownMenuItem(text = { Text("Delete") }, onClick = { menu.value = false; pendingDelete.value = config })
                             }
                         }
                     }
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { onEdit(config) }, modifier = Modifier.weight(1f)) { Text("Edit", color = ext.ink) }
+                        Button(onClick = { onPin(config) }, modifier = Modifier.weight(1.5f),
+                            colors = ButtonDefaults.buttonColors(containerColor = ext.ink, contentColor = ext.canvas)) {
+                            Text(if (pinned) "Pin again" else "Pin to home")
+                        }
+                    }
                 }
-                item { Spacer(Modifier.height(16.dp)) }
             }
-        }
-    }
-}
-
-@Composable
-private fun MakeYourOwnWidgetCard(
-    onClick: () -> Unit,
-    isHero: Boolean
-) {
-    val ext = LocalDotGridColors.current
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(26.dp))
-            .background(ext.cardSurface)
-            .border(1.dp, ext.redAccent.copy(alpha = 0.45f), RoundedCornerShape(26.dp))
-            .clickable(onClick = onClick)
-            .testTag("create_custom_widget_btn")
-    ) {
-        DotGridBackdropCanvas(
-            dotColor = ext.dotMatrix.copy(alpha = 0.5f),
-            density = DotDensity.BALANCED,
-            modifier = Modifier.matchParentSize()
-        )
-        Column(modifier = Modifier.padding(if (isHero) 20.dp else 16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(ext.redAccent.copy(alpha = 0.14f))
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(ext.redAccent))
-                    Spacer(Modifier.width(6.dp))
-                    Text("MODULAR STUDIO", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = ext.redAccent)
-                }
-                Text("16 ELEMENTS", fontFamily = JetBrainsMonoFontFamily, fontSize = 9.sp, color = ext.mutedInk)
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-            Text(
-                text = "BUILD FROM SCRATCH",
-                fontFamily = DotMatrixFontFamily,
-                fontSize = if (isHero) 24.sp else 20.sp,
-                color = ext.ink
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = "Choose a layout, then tap each slot to add a clock, photo, battery level or text.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = ext.mutedInk
-            )
-
-            Spacer(Modifier.height(14.dp))
-
-            Button(
-                onClick = onClick,
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = ext.ink, contentColor = ext.canvas),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-            ) {
-                Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = ext.redAccent, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("BUILD CUSTOM WIDGET", fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp)
+            if (filter.value == 0) item {
+                TextButton(onClick = { clearAll.value = true }) { Text("Delete all saved widgets", color = ext.mutedInk) }
             }
         }
     }

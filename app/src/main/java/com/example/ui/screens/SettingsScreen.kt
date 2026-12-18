@@ -73,42 +73,47 @@ fun SettingsScreen(
     val context = LocalContext.current
     val tel = snapshot.telemetry
 
+    val page = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(0) }
+    androidx.activity.compose.BackHandler(enabled = page.value != 0) { page.value = 0 }
+    val sections = listOf("Appearance", "Battery & refresh", "Device controls", "How to add widgets")
+    val descriptions = listOf(
+        "${settings.appSurfaceMode.label} · ${if (settings.use24Hour) "24-hour" else "12-hour"} clock",
+        if (settings.ultraEcoMode) "Battery saver on" else "Manage update frequency",
+        "Wi-Fi, Bluetooth and audio", "Placement guide and introduction"
+    )
+    androidx.compose.runtime.key(page.value) {
     LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .background(ext.canvas)
-            .cosmicDotBackdrop(ext.dotMatrix, ext.isLightMode),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 126.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        modifier = modifier.fillMaxSize().background(ext.canvas),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item(key = "settings_header") {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "SETTINGS",
-                        fontFamily = DotMatrixFontFamily,
-                        fontSize = 24.sp,
-                        color = ext.ink
-                    )
-                    Spacer(Modifier.width(7.dp))
-                    Box(
-                        modifier = Modifier
-                            .size(7.dp)
-                            .clip(CircleShape)
-                            .background(ext.redAccent)
-                    )
-                }
-                Text(
-                    text = "Battery, device controls and appearance",
-                    fontFamily = JetBrainsMonoFontFamily,
-                    fontSize = 10.sp,
-                    color = ext.mutedInk
-                )
+        item {
+            if (page.value == 0) MatrixHeading("Settings")
+            else androidx.compose.material3.TextButton(onClick = { page.value = 0 }) {
+                Text("←  Settings", color = ext.ink, style = MaterialTheme.typography.titleMedium)
             }
         }
-
+        if (page.value == 0) {
+            sections.forEachIndexed { index, title ->
+                item {
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
+                        .background(if (index == 0) ext.ink else ext.cardSurface)
+                        .clickable { page.value = index + 1 }.padding(20.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        val ink = if (index == 0) ext.canvas else ext.ink
+                        Column(Modifier.weight(1f)) {
+                            Text(title, color = ink, style = MaterialTheme.typography.titleLarge)
+                            Spacer(Modifier.height(6.dp))
+                            Text(descriptions[index], color = if (index == 0) ink else ext.mutedInk,
+                                style = MaterialTheme.typography.bodyMedium)
+                        }
+                        Text("→", color = ink, fontSize = 24.sp)
+                    }
+                }
+            }
+        }
         // 1. Low-Battery Footprint & Widget Refresh Engine
-        item(key = "battery_footprint") {
+        if (page.value == 2) item(key = "battery_footprint") {
             SettingsCard(title = "BATTERY & REFRESH") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -236,7 +241,7 @@ fun SettingsScreen(
         }
 
         // 2. Live Connectivity & Earphones/Buds Quick Panels
-        item(key = "connectivity_hub") {
+        if (page.value == 3) item(key = "connectivity_hub") {
             SettingsCard(title = "DEVICE CONTROLS") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -295,36 +300,18 @@ fun SettingsScreen(
         }
 
         // 3. Appearance & Auto-Night Schedule
-        item(key = "appearance_settings") {
+        if (page.value == 1) item(key = "appearance_settings") {
             SettingsCard(title = "APPEARANCE & TIME") {
-                Text("APP SURFACE MODE", fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp, color = ext.mutedInk)
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    AppSurfaceMode.entries.forEach { mode ->
-                        val active = settings.appSurfaceMode == mode
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(50))
-                                .background(if (active) ext.ink else ext.pillSurface)
-                                .clickable { onSurfaceModeChange(mode) }
-                                .padding(vertical = 10.dp)
-                                .testTag("settings_theme_${mode.name.lowercase()}"),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = when (mode) {
-                                    AppSurfaceMode.OLED_NIGHT -> "OLED"
-                                    else -> mode.label.uppercase(Locale.US)
-                                },
-                                fontFamily = JetBrainsMonoFontFamily,
-                                fontSize = 9.sp,
-                                color = if (active) ext.canvas else ext.ink
-                            )
-                        }
+                Text("Choose your theme", color = ext.ink, style = MaterialTheme.typography.titleMedium)
+                AppSurfaceMode.entries.forEach { mode ->
+                    Row(Modifier.fillMaxWidth().clickable { onSurfaceModeChange(mode) }
+                        .testTag("settings_theme_${mode.name.lowercase()}").padding(vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.material3.RadioButton(selected = settings.appSurfaceMode == mode, onClick = null)
+                        Spacer(Modifier.width(14.dp))
+                        Text(mode.label, color = ext.ink, style = MaterialTheme.typography.bodyLarge)
                     }
                 }
-
                 Spacer(Modifier.height(14.dp))
                 Text("AUTO-NIGHT SCHEDULE", fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp, color = ext.mutedInk)
                 Spacer(Modifier.height(8.dp))
@@ -368,7 +355,7 @@ fun SettingsScreen(
         }
 
         // 4. Home Screen Placement & Play Policy Privacy Card
-        item(key = "guide_card") {
+        if (page.value == 4) item(key = "guide_card") {
             SettingsCard(title = "WIDGET GUIDE") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
@@ -419,6 +406,7 @@ fun SettingsScreen(
             }
         }
     }
+}
 }
 
 @Composable
@@ -480,23 +468,8 @@ private fun SettingsCard(
             .border(1.dp, ext.hairline, RoundedCornerShape(22.dp))
             .padding(16.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(5.dp)
-                    .clip(CircleShape)
-                    .background(ext.redAccent)
-            )
-            Spacer(Modifier.width(7.dp))
-            Text(
-                text = title,
-                fontFamily = JetBrainsMonoFontFamily,
-                fontSize = 10.sp,
-                letterSpacing = 1.sp,
-                color = ext.mutedInk
-            )
-        }
-        Spacer(Modifier.height(12.dp))
+        Text(title, fontFamily = DotMatrixFontFamily, fontSize = 21.sp, color = ext.ink)
+        Spacer(Modifier.height(20.dp))
         content()
     }
 }

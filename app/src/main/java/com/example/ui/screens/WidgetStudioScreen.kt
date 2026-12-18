@@ -234,7 +234,7 @@ fun WidgetStudioScreen(
         if (uri != null) onImportPhoto(uri)
     }
 
-    var activeTab by remember(draft.widgetTypeId) { mutableStateOf(StudioTab.STYLE) }
+    var activeTab by androidx.compose.runtime.saveable.rememberSaveable(draft.widgetTypeId) { mutableStateOf(StudioTab.STYLE) }
     var stageBackdrop by remember { mutableIntStateOf(1) } // 0 = OLED, 1 = DARK, 2 = PAPER
 
     val stageBg by animateColorAsState(
@@ -324,6 +324,9 @@ fun WidgetStudioScreen(
         }
 
         // =========================================================================
+        val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 560
+        var preview by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(!compact) }
+        if (preview) {
         // 2. PINNED STATIONARY LIVE WIDGET PREVIEW STAGE (NEVER MOVES WHEN SCROLLING!)
         // =========================================================================
         Box(
@@ -421,60 +424,14 @@ fun WidgetStudioScreen(
         Spacer(Modifier.height(10.dp))
 
         // =========================================================================
-        // 3. PINNED SEGMENTED SPECIFICATION TABS (STYLE · FRAME · CONTENT)
-        // =========================================================================
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .clip(RoundedCornerShape(50))
-                .background(ext.cardSurface)
-                .border(1.dp, ext.hairline, RoundedCornerShape(50))
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            StudioTab.entries.forEach { tab ->
-                val selected = activeTab == tab
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(50))
-                        .background(if (selected) ext.ink else Color.Transparent)
-                        .clickable {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            activeTab = tab
-                        }
-                        .padding(vertical = 9.dp)
-                        .testTag("studio_tab_${tab.name.lowercase()}"),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (selected) {
-                        Box(modifier = Modifier.size(5.dp).clip(CircleShape).background(ext.redAccent))
-                        Spacer(Modifier.width(5.dp))
-                    } else {
-                        Icon(
-                            imageVector = tab.icon,
-                            contentDescription = null,
-                            tint = ext.mutedInk,
-                            modifier = Modifier.size(13.dp)
-                        )
-                        Spacer(Modifier.width(5.dp))
-                    }
-                    Text(
-                        text = tab.label,
-                        fontFamily = JetBrainsMonoFontFamily,
-                        fontSize = 10.sp,
-                        letterSpacing = 0.8.sp,
-                        color = if (selected) ext.canvas else ext.mutedInk
-                    )
-                }
-            }
         }
-
-        Spacer(Modifier.height(8.dp))
-
-        // =========================================================================
+        EditorTools(
+            labels = listOf("Style", "Size", "Content"),
+            selected = activeTab.ordinal,
+            hint = listOf("Tap a style to try it on your widget.", "Choose a size and adjust the corners.", "Personalize the details of your widget.")[activeTab.ordinal],
+            preview = preview,
+            toggle = { preview = !preview }
+        ) { activeTab = StudioTab.entries[it] }
         // 4. SCROLLABLE SPECIFICATIONS PANE (ONLY THIS AREA SCROLLS!)
         // =========================================================================
         AnimatedContent(
@@ -1115,49 +1072,7 @@ fun WidgetStudioScreen(
         }
 
         // =========================================================================
-        // 5. FIXED BOTTOM ACTION BAR (SAVE + PIN TO HOME)
-        // =========================================================================
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(ext.cardSurface)
-                .border(1.dp, ext.hairline)
-                .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            OutlinedButton(
-                onClick = {
-                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onSave()
-                },
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier
-                    .weight(1f)
-                    .height(48.dp)
-                    .testTag("studio_save_btn")
-            ) {
-                Icon(Icons.Default.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text("SAVE", fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp)
-            }
-            Button(
-                onClick = {
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onPinToHome()
-                },
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = ext.ink, contentColor = ext.canvas),
-                modifier = Modifier
-                    .weight(1.38f)
-                    .height(48.dp)
-                    .testTag("studio_pin_btn")
-            ) {
-                Icon(Icons.Default.PushPin, contentDescription = null, tint = ext.redAccent, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text("PIN TO HOME", fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp)
-            }
-        }
+        EditorActions("studio", onSave, onPinToHome)
     }
 }
 
