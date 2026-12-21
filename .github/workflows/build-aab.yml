@@ -1,0 +1,79 @@
+name: Build Signed AAB
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-signed-aab
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Restore upload keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS"
+          {
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/upload.jks"
+            echo "STORE_PASSWORD=$STORE_PASSWORD"
+            echo "KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build release AAB
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:bundleRelease --stacktrace
+
+      - name: Verify AAB
+        run: |
+          set -euo pipefail
+          AAB=app/build/outputs/bundle/release/app-release.aab
+          ls -l "$AAB"
+          unzip -l "$AAB" | grep -q 'BundleConfig.pb'
+          unzip -l "$AAB" | grep -q 'META-INF/UPLOAD.SF'
+          unzip -l "$AAB" | grep -q 'META-INF/UPLOAD.RSA'
+          jarsigner -verify "$AAB"
+          keytool -printcert -jarfile "$AAB" | grep -E 'Owner:|SHA256:'
+
+      - name: Collect AAB
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          cp app/build/outputs/bundle/release/app-release.aab out/NothingWidgets-1.0.aab
+          ls -l out
+
+      - name: Publish aab-1.0 release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: aab-1.0
+          name: Play upload bundle
+          body: |
+            Signed release AAB built from ${{ github.sha }} by GitHub Actions.
+          files: out/NothingWidgets-1.0.aab
+          fail_on_unmatched_files: true
