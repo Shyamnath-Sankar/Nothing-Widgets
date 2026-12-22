@@ -16,7 +16,7 @@ android {
     applicationId = "com.dotwellabs.anywidgets"
     minSdk = 24
     targetSdk = 36
-    versionCode = 3
+    versionCode = 12
     versionName = "1.1.3"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
